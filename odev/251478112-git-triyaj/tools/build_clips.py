@@ -4,7 +4,15 @@
     python tools/build_clips.py              # all clips
     python tools/build_clips.py --only KR01  # selected clips
 
-Pipeline per clip: edge-tts -> mp3 (cached in tools/.cache) -> Pillow frames (15 fps)
+Voices: "voice" in tools/clip_scripts.json is either an edge-tts voice (e.g. tr-TR-AhmetNeural)
+or "elevenlabs:<voice_id>" (needs ELEVENLABS_API_KEY in .env).
+    python tools/build_clips.py --list-voices                      # ElevenLabs voices (account + Turkish library)
+    python tools/build_clips.py --sample KR01 --voices elevenlabs:ID1 elevenlabs:ID2
+
+A recording in tools/voice/<CLIP_ID>.mp3 (e.g. downloaded from the ElevenLabs web app, see
+tools/voice/METINLER.md) is used instead of TTS when present.
+
+Pipeline per clip: TTS or recording -> mp3 (cached in tools/.cache) -> Pillow frames (15 fps)
 -> imageio-ffmpeg (H.264 + AAC) -> clips/<ID>.mp4, clips/<ID>.txt (transcript), clips/<ID>.jpg (poster).
 """
 
@@ -20,6 +28,9 @@ import struct
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import wave
 from pathlib import Path
 
@@ -32,6 +43,7 @@ SCRIPTS = ROOT / "tools" / "clip_scripts.json"
 CATALOG = ROOT / "src" / "catalog.json"
 OUT = ROOT / "clips"
 CACHE = ROOT / "tools" / ".cache"
+VOICE_DIR = ROOT / "tools" / "voice"  # optional hand-made recordings: <CLIP_ID>.mp3 overrides TTS
 
 W, H, FPS = 960, 540, 15
 BG = (13, 17, 23)
@@ -73,22 +85,80 @@ CATEGORY_LABELS = {
 
 # ---------------------------------------------------------------- audio
 
+ELEVEN_API = "https://api.elevenlabs.io"
+ELEVEN_MODEL = "eleven_multilingual_v2"
+
+
+def eleven_key() -> str:
+    sys.path.insert(0, str(ROOT))
+    from src.config import load_env  # noqa: E402  (stdlib-only .env reader)
+
+    import os
+    key = os.environ.get("ELEVENLABS_API_KEY") or load_env(ROOT / ".env").get("ELEVENLABS_API_KEY", "")
+    if not key:
+        raise SystemExit("ELEVENLABS_API_KEY bulunamadı (.env).")
+    return key
+
+
+def eleven_request(path: str, body: dict | None = None, timeout: float = 90) -> bytes:
+    req = urllib.request.Request(
+        ELEVEN_API + path,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"xi-api-key": eleven_key(), "Content-Type": "application/json"},
+        method="POST" if body is not None else "GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read()
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"ElevenLabs HTTP {exc.code}: {exc.read()[:300].decode('utf-8', 'ignore')}") from exc
+
+
+def _eleven_tts(text: str, voice_id: str, path: Path) -> None:
+    audio = eleven_request(
+        f"/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
+        {
+            "text": text,
+            "model_id": ELEVEN_MODEL,
+            "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True},
+        },
+    )
+    path.write_bytes(audio)
+
+
+def list_voices() -> None:
+    mine = json.loads(eleven_request("/v1/voices"))["voices"]
+    print("Hesaptaki sesler:")
+    for v in mine:
+        labels = v.get("labels") or {}
+        print(f"  elevenlabs:{v['voice_id']}  {v['name']:<28} {labels.get('gender', '')} {labels.get('accent', '')}")
+    query = urllib.parse.urlencode({"language": "tr", "page_size": 30, "sort": "usage_character_count_1y"})
+    shared = json.loads(eleven_request(f"/v1/shared-voices?{query}"))["voices"]
+    print("Ses kütüphanesi (Türkçe):")
+    for v in shared:
+        print(f"  elevenlabs:{v['voice_id']}  {v['name'][:28]:<28} {v.get('gender', '')} {v.get('accent', '')} "
+              f"{v.get('age', '')} {v.get('use_case', '')} owner={v.get('public_owner_id', '')}")
+
+
 async def _tts(text: str, voice: str, rate: str, path: Path) -> None:
     await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
 
 
 def tts(text: str, voice: str, rate: str) -> Path:
     CACHE.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha1(f"{voice}|{rate}|{text}".encode()).hexdigest()[:16]
+    key = hashlib.sha1(f"{voice}|{rate}|{ELEVEN_MODEL}|{text}".encode()).hexdigest()[:16]
     path = CACHE / f"{key}.mp3"
     if path.exists() and path.stat().st_size < 2048:  # partial file left by an interrupted run
         path.unlink()
-    for attempt in range(5):  # the free service occasionally drops a connection
+    for attempt in range(5):  # the services occasionally drop a connection
         if path.exists():
             break
         try:
-            asyncio.run(_tts(text, voice, rate, path))
-        except edge_tts.exceptions.EdgeTTSException as exc:
+            if voice.startswith("elevenlabs:"):
+                _eleven_tts(text, voice.split(":", 1)[1], path)
+            else:
+                asyncio.run(_tts(text, voice, rate, path))
+        except (edge_tts.exceptions.EdgeTTSException, urllib.error.URLError, TimeoutError) as exc:
             path.unlink(missing_ok=True)
             if attempt == 4:
                 raise
@@ -311,8 +381,13 @@ def encode(frames, total: float, audio: Path, out: Path, extra_audio: Path | Non
     return last
 
 
+def narration_audio(clip_id: str, text: str, voice: str, rate: str) -> Path:
+    recorded = VOICE_DIR / f"{clip_id}.mp3"
+    return recorded if recorded.exists() else tts(text, voice, rate)
+
+
 def build(clip_id: str, spec: dict, clip: dict, voice: str, rate: str) -> None:
-    audio = tts(spec["narration"], voice, rate)
+    audio = narration_audio(clip_id, spec["narration"], voice, rate)
     alen = duration(audio)
     out = OUT / f"{clip_id}.mp4"
     if spec.get("loop"):
@@ -331,7 +406,8 @@ def build(clip_id: str, spec: dict, clip: dict, voice: str, rate: str) -> None:
         draw_chrome(d, clip["id"], clip["category"], spec["title"])
         draw_terminal(d, [(k, t) for _, k, t, _ in events], cursor_on=False)
     poster.save(OUT / f"{clip_id}.jpg", quality=80)
-    print(f"{clip_id}: {total:.1f} s, {out.stat().st_size / 1024:.0f} KB")
+    source = "kayıt" if audio.parent == VOICE_DIR else "tts"
+    print(f"{clip_id}: {total:.1f} s, {out.stat().st_size / 1024:.0f} KB ({source})")
 
 
 def main(argv=None) -> int:
@@ -339,8 +415,25 @@ def main(argv=None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
     p.add_argument("--only", nargs="*")
+    p.add_argument("--list-voices", action="store_true")
+    p.add_argument("--sample", help="clip id whose narration is voiced with each of --voices (audio only)")
+    p.add_argument("--voices", nargs="*", default=[])
     args = p.parse_args(argv)
     scripts = json.loads(SCRIPTS.read_text(encoding="utf-8"))
+    global ELEVEN_MODEL
+    ELEVEN_MODEL = scripts.get("eleven_model", ELEVEN_MODEL)
+    if args.list_voices:
+        list_voices()
+        return 0
+    if args.sample:
+        out_dir = CACHE / "samples"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for i, v in enumerate(args.voices, 1):
+            src = tts(scripts["clips"][args.sample]["narration"], v, scripts["rate"])
+            dst = out_dir / f"{args.sample}-{i}-{v.replace(':', '_')}.mp3"
+            dst.write_bytes(src.read_bytes())
+            print(dst)
+        return 0
     catalog = {c["id"]: c for c in json.loads(CATALOG.read_text(encoding="utf-8"))["clips"]}
     OUT.mkdir(exist_ok=True)
     CACHE.mkdir(parents=True, exist_ok=True)
