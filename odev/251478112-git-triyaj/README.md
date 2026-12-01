@@ -7,6 +7,9 @@ Sistem önce **triyaj bekleme döngüsünü** oynatır. Bu sırada JEV System On
 19 kliplik özgün arşivden duruma özel **kurtarma klibini** seçer. Klipler terminal ekran kaydı
 tarzındadır, Türkçe seslendirme ve altyazı içerir.
 
+🌐 **Canlı demo:** https://repli-qa.onrender.com · kurulum gerektirmez, gerçek LLM ile çalışır.
+Ücretsiz sunucu bir süre kullanılmayınca uykuya geçer; ilk açılış 30–60 sn sürebilir.
+
 ![KR01 klibinden bir kare](clips/KR01.jpg)
 
 ## Kurulum ve çalıştırma (3 komut)
@@ -42,6 +45,16 @@ sorular güvenli fallback klibine düşer.
 
 Video, gerçek uygulama ve gerçek LLM ile otomatik kaydedildi: `python tools/demo_video.py`.
 Betik, uygulamayı Playwright ile Edge'de sürüyor; klip seslerini klibin oynadığı anlara yerleştiriyor.
+
+### Canlı yayın (Render)
+
+Canlı demo, bu klasörün Render'daki ücretsiz bir web servisinde `python -m src.server` ile çalışan hâli.
+OpenRouter anahtarı Render'ın gizli ortam değişkenlerinde duruyor, tarayıcıya hiç gitmiyor.
+Herkese açık olduğu için iki koruma var:
+- **IP başına istek sınırı:** dakikada 20 soru (`RATE_LIMIT_PER_MIN`); aşılınca HTTP 429 döner.
+- **Günlük LLM kotası:** 300 çağrı (`LLM_DAILY_BUDGET`); dolunca sistem o gün yalnızca kural katmanıyla çalışır.
+
+Canlı demonun anahtarı ayrıca 1 $ harcama limitli.
 
 ## Nasıl çalışır?
 
