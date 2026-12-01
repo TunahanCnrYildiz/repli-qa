@@ -68,3 +68,21 @@ def test_repeat_set_has_exact_and_paraphrased():
 def test_no_overlap_between_golden_and_dev():
     golden_q = {c["query"].strip().lower() for c in GOLDEN}
     assert not golden_q & {c["query"].strip().lower() for c in DEV}
+
+
+HOLDOUT = json.loads((HERE / "holdout_eval.json").read_text(encoding="utf-8"))
+
+
+def test_holdout_schema():
+    ids = routable_ids(CATALOG)
+    assert len(HOLDOUT) >= 15 and len({c["id"] for c in HOLDOUT}) == len(HOLDOUT)
+    assert {c["type"] for c in HOLDOUT} == {"normal", "boundary", "adversarial"}
+    for case in HOLDOUT:
+        assert case["expected_clip"] in ids, case["id"]
+        assert CATALOG[case["expected_clip"]].category == case["expected_category"], case["id"]
+        assert all(a in ids for a in case.get("acceptable_clips", [])), case["id"]
+
+
+def test_holdout_disjoint_from_golden_and_dev():
+    seen = {c["query"].strip().lower() for c in GOLDEN} | {c["query"].strip().lower() for c in DEV}
+    assert not seen & {c["query"].strip().lower() for c in HOLDOUT}
