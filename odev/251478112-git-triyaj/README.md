@@ -28,6 +28,7 @@ sorular güvenli fallback klibine düşer.
 | Eval + rapor (`eval_report.md`) | `python eval.py` (kural-yalnız + `.env`'deki iki model) |
 | Yalnızca kural katmanıyla eval | `python eval.py --no-llm` |
 | Tek soru, JSON çıktı | `python -m src.router "push reddedildi fetch first"` |
+| Demo videosunu kaydet | `python tools/demo_video.py` → `demo/git-triyaj-demo.mp4` |
 | Klipleri yeniden üret | `pip install -r tools/requirements-tools.txt` → `python tools/build_clips.py` |
 | Ödev CI kontrolü | `python ../../.github/scripts/evaluate_pr.py --dir .` |
 
@@ -38,6 +39,9 @@ sorular güvenli fallback klibine düşer.
 ## Demo video
 
 ▶ **60–90 sn demo:** _(link eklenecek)_
+
+Video, gerçek uygulama ve gerçek LLM ile otomatik kaydedildi: `python tools/demo_video.py`.
+Betik, uygulamayı Playwright ile Edge'de sürüyor; klip seslerini klibin oynadığı anlara yerleştiriyor.
 
 ## Nasıl çalışır?
 
@@ -129,6 +133,7 @@ Altın set (`tests/golden_eval.json`) kurallar yazılmadan önce sabitlendi. Son
 - Tasarım ve planın taslağı.
 - Router, sunucu, arayüz ve eval koşucusu kodu.
 - Klip senaryoları ve üretim aracı.
+- Demo videosunu otomatik kaydeden betik (`tools/demo_video.py`).
 - Testlerin yazımı.
 
 **Benim kararlarım:**

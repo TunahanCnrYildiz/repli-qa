@@ -1,5 +1,7 @@
 # Demo Video Çekim Senaryosu (60–90 sn)
 
+> Bu akış `tools/demo_video.py` ile otomatik kaydediliyor (~64 sn). Aşağıdaki tablo elle çekim için de kullanılabilir.
+
 **Hazırlık**
 - `python -m src.server` komutunu çalıştır ve tarayıcıda `http://localhost:8000` adresini aç.
   Sağ üstte `LLM: qwen/qwen3.7-flash` yazmalı.
