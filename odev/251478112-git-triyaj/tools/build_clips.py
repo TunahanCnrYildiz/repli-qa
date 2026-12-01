@@ -19,6 +19,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 import wave
 from pathlib import Path
 
@@ -80,8 +81,20 @@ def tts(text: str, voice: str, rate: str) -> Path:
     CACHE.mkdir(parents=True, exist_ok=True)
     key = hashlib.sha1(f"{voice}|{rate}|{text}".encode()).hexdigest()[:16]
     path = CACHE / f"{key}.mp3"
-    if not path.exists():
-        asyncio.run(_tts(text, voice, rate, path))
+    if path.exists() and path.stat().st_size < 2048:  # partial file left by an interrupted run
+        path.unlink()
+    for attempt in range(5):  # the free service occasionally drops a connection
+        if path.exists():
+            break
+        try:
+            asyncio.run(_tts(text, voice, rate, path))
+        except edge_tts.exceptions.EdgeTTSException as exc:
+            path.unlink(missing_ok=True)
+            if attempt == 4:
+                raise
+            wait = 3 * (attempt + 1)
+            print(f"  tts tekrar deneniyor ({type(exc).__name__}), {wait} sn...", flush=True)
+            time.sleep(wait)
     return path
 
 

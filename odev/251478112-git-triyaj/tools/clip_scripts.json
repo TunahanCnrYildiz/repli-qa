@@ -1,6 +1,6 @@
 {
-  "voice": "tr-TR-AhmetNeural",
-  "rate": "+4%",
+  "voice": "en-US-AvaMultilingualNeural",
+  "rate": "+0%",
   "clips": {
     "GA01": {
       "title": "Son commit'i geri al (henüz push edilmedi)",

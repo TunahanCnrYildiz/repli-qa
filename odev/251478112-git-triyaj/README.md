@@ -87,7 +87,7 @@ arayüzdeki **"Neden seçildi?"** paneli bunu gösterir.
 
 Klipler `tools/build_clips.py` ile üretildi:
 - Görüntü: Pillow ile 960×540, 15 fps terminal animasyonu ve altyazı.
-- Ses: edge-tts `tr-TR-AhmetNeural`.
+- Ses: edge-tts `en-US-AvaMultilingualNeural` (çok dilli ses: Türkçe konuşurken İngilizce Git terimlerini doğru okuyor).
 - Kodlama: imageio-ffmpeg ile H.264/AAC.
 
 Toplam boyut yaklaşık 5,5 MB. Komut çıktıları ve SHA'lar gerçekçi ama örnektir.
