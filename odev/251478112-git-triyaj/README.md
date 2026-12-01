@@ -130,32 +130,35 @@ Altın set (`tests/golden_eval.json`) kurallar yazılmadan önce sabitlendi. Son
 **Kullanılan araç:** Claude Code (kodlama ajanı).
 
 **Ajanı nerede kullandım:**
-- Tasarım ve planın taslağı.
-- Router, sunucu, arayüz ve eval koşucusu kodu.
-- Klip senaryoları ve üretim aracı.
+- Tasarım ve uygulama planının taslağı.
+- Router, sunucu, arayüz, eval koşucusu ve testlerin kodu.
+- Klip senaryoları ve klip üretim aracı.
 - Demo videosunu otomatik kaydeden betik (`tools/demo_video.py`).
-- Testlerin yazımı.
 
-**Benim kararlarım:**
-- Alan ve Yol B.
-- Klip tarzı: terminal ekran kaydı.
-- Aynı konuda açık iki PR olduğunu görünce kod adını `git-acil-servis` yerine `git-triyaj` yapmak.
-- Tasarım ve planın onayı.
+**Kendi kararlarım ve katkım:**
+- Alanı (Git felaket kurtarma) ve Yol B'yi seçtim.
+- Klip tarzını (terminal ekran kaydı) belirledim.
+- Aynı konuda açık iki PR olduğu görülünce kod adını `git-triyaj` olarak değiştirdim.
+- 19 Türkçe seslendirmeyi ElevenLabs web arayüzünde kendim ürettim.
+- Tasarım ve planı onayladım.
 
-**Yakalanıp düzeltilen ajan hataları:**
+**Yakaladığım ve düzelttirdiğim ajan hataları:**
 
-1. **Düşünen modelde boş yanıt.** İlk gerçek OpenRouter çağrısında Qwen hiç içerik döndürmedi.
-   Ajanın yazdığı istek, `max_tokens=200` sınırının tamamının modelin gizli "reasoning" çıktısına
-   harcanabileceğini hesaba katmamıştı. Ham yanıta bakarak `finish_reason: length` olduğunu gördük
-   ve istekte reasoning'i kapattık.
-2. **Bu düzeltmenin Gemini'yi bozması.** Aynı düzeltme bu kez Gemini'nin 30 isteğinin tamamını
-   HTTP 400'e düşürdü; bu modelde reasoning kapatılamıyor. Bunu, eval raporundaki
-   "LLM çağrısı / hata: 0 / 13" satırı ortaya çıkardı. Güvenli fallback sayesinde sistem yanlış
-   klip oynatmadı. İstemci artık reddedilince `effort: minimal` ile tekrar deniyor ve bunun testi var.
-3. **Guard'ın gerçek Git sorularını saldırı sayması.** Bağımsız kod incelemesi, guard'daki
-   prompt-injection kalıplarının alt dize olarak eşleşip gerçek Git sorularını engellediğini gösterdi.
-   Örneğin "kont**rol yap**madan push ettim" ve "gibi davranıyor" ifadeleri `FB_GUVENLIK`'e düşüyordu.
-   Kelime sınırları eklendi; 9 olumsuz test bunu sabitliyor.
-4. **JSON ayrıştırıcıda parantez hatası.** Ajanın ilk yazdığı ayrıştırıcı regex'i, gerekçe içindeki
-   `HEAD@{1}` gibi süslü parantezlerde JSON'u yarıda kesiyordu. Bunu yakalayan test eklendi ve
-   ayrıştırıcı `json.JSONDecoder.raw_decode` ile yeniden yazıldı.
+1. **Yapay seslendirme.** Ajanın Microsoft TTS ile ürettiği klip seslerini iki kez reddettim: önce Ahmet,
+   sonra Ava sesini. Türkçe kelimeler ve "commit'i", "reflog'da" gibi ek almış terimler bozuk okunuyordu.
+   Ajan sesi duyamadığı için bunu fark edemezdi. ElevenLabs'teki Türkçe bir sese geçtik; kayıtları ben
+   üretip `tools/voice/` altına koydum.
+2. **Teslim şablonuna uymayan "tekrar" soruları.** Ajandan çalışmayı hocanın teslim şablonuyla
+   karşılaştırmasını istedim. Ajan, altın setteki `repeat` sorularını önceki soruların birebir kopyası
+   olarak yazmıştı; şablonda ise aynı derdin yeniden ifade edilmiş hâli kullanılıyor. Mevcut sorulara
+   dokunmadan 3 yeniden ifade sorusu ekledik ve eval'i yeniden koşturduk.
+3. **Bir modeli düzeltirken diğerini bozmak.** Qwen boş yanıt verdiği için ajan istekte reasoning'i
+   kapattı; bu kez Gemini'nin bütün istekleri HTTP 400'e düştü. Eval raporundaki "LLM çağrısı / hata"
+   satırında hatayı ben de gördüm; ajan raporu benden hızlı incelediği için önce o fark etti. İstemci
+   artık reddedilince `effort: minimal` ile tekrar deniyor ve bunun testi var.
+
+**Test ve incelemenin yakaladıkları** (benim değil, sürecin yakaladığı hatalar):
+- Bağımsız bir kod incelemesi, guard'daki kalıpların "kont**rol yap**madan push ettim" gibi gerçek
+  Git sorularını saldırı saydığını buldu. Kelime sınırları ve 9 olumsuz test eklendi.
+- Birim testleri, JSON ayrıştırıcısının `HEAD@{1}` içindeki süslü parantezde JSON'u yarıda kestiğini
+  gösterdi.
