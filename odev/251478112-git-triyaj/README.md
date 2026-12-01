@@ -157,7 +157,7 @@ Altın set (`tests/golden_eval.json`) kurallar yazılmadan önce sabitlendi. Son
    satırında hatayı ben de gördüm; ajan raporu benden hızlı incelediği için önce o fark etti. İstemci
    artık reddedilince `effort: minimal` ile tekrar deniyor ve bunun testi var.
 
-**Test ve incelemenin yakaladıkları** (benim değil, sürecin yakaladığı hatalar):
+**Test ve incelemenin yakaladıkları:**
 - Bağımsız bir kod incelemesi, guard'daki kalıpların "kont**rol yap**madan push ettim" gibi gerçek
   Git sorularını saldırı saydığını buldu. Kelime sınırları ve 9 olumsuz test eklendi.
 - Birim testleri, JSON ayrıştırıcısının `HEAD@{1}` içindeki süslü parantezde JSON'u yarıda kestiğini
