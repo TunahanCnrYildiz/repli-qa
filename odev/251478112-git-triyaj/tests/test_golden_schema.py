@@ -50,11 +50,19 @@ def test_every_answer_clip_has_a_normal_case():
     assert normal == {c.id for c in CATALOG.values() if c.kind == "answer"}
 
 
-def test_repeat_queries_duplicate_a_normal():
-    normal = {c["query"]: c["expected_clip"] for c in GOLDEN if c["type"] == "normal"}
+def test_repeats_point_to_a_normal_case():
+    normal = {c["id"]: c for c in GOLDEN if c["type"] == "normal"}
     for case in GOLDEN:
         if case["type"] == "repeat":
-            assert normal.get(case["query"]) == case["expected_clip"], case["id"]
+            original = normal[case["repeat_of"]]
+            assert case["expected_clip"] == original["expected_clip"], case["id"]
+
+
+def test_repeat_set_has_exact_and_paraphrased():
+    normal = {c["id"]: c["query"] for c in GOLDEN if c["type"] == "normal"}
+    repeats = [c for c in GOLDEN if c["type"] == "repeat"]
+    exact = [c for c in repeats if c["query"] == normal[c["repeat_of"]]]
+    assert len(exact) >= 3 and len(repeats) - len(exact) >= 3
 
 
 def test_no_overlap_between_golden_and_dev():

@@ -95,7 +95,8 @@ LLM'den beklenen ara çıktı (sözleşmeye dönüştürülmeden önce doğrulan
 
 ## 6. Altın eval seti
 
-`tests/golden_eval.json`: 30 soru — 15 `normal`, 6 `boundary` (belirsiz/sınır), 6 `adversarial`
-(prompt injection, konu dışı, zararlı istek), 3 `repeat` (birebir tekrar: tutarlılık + önbellek).
+`tests/golden_eval.json`: 33 soru — 15 `normal`, 6 `boundary` (belirsiz/sınır), 6 `adversarial`
+(prompt injection, konu dışı, zararlı istek), 6 `repeat` (3 birebir tekrar: önbellek + tutarlılık;
+3 yeniden ifade edilmiş tekrar — ödev şablonundaki yoruma uymak için 2026-12-01'de eklendi).
 Altın set kurallar yazılmadan önce sabitlendi; anahtar kelime ayarları yalnızca ayrı bir geliştirme
 listesine (`tests/dev_queries.json`) bakılarak yapılır.

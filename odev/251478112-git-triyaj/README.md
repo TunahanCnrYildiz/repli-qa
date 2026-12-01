@@ -24,7 +24,7 @@ sorular güvenli fallback klibine düşer.
 
 | İş | Komut |
 |---|---|
-| Testler (128 test, ağ gerektirmez) | `python -m pytest` |
+| Testler (129 test, ağ gerektirmez) | `python -m pytest` |
 | Eval + rapor (`eval_report.md`) | `python eval.py` (kural-yalnız + `.env`'deki iki model) |
 | Yalnızca kural katmanıyla eval | `python eval.py --no-llm` |
 | Tek soru, JSON çıktı | `python -m src.router "push reddedildi fetch first"` |
@@ -94,22 +94,22 @@ Toplam boyut yaklaşık 5,5 MB. Komut çıktıları ve SHA'lar gerçekçi ama ö
 
 ## Sonuçlar (ayrıntı: [eval_report.md](eval_report.md))
 
-| Metrik (30 soru) | Eşik | kural-yalnız | qwen3.7-flash | gemini-3.5-flash-lite |
+| Metrik (33 soru) | Eşik | kural-yalnız | qwen3.7-flash | gemini-3.5-flash-lite |
 |---|---|---:|---:|---:|
-| Top-1 doğruluk | ≥ %80 | %86.7 ✅ | **%93.3** ✅ | %90.0 ✅ |
-| Kategori doğruluğu | ≥ %90 | %86.7 ❌ | %93.3 ✅ | %90.0 ✅ |
+| Top-1 doğruluk | ≥ %80 | %87.9 ✅ | **%93.9** ✅ | %87.9 ✅ |
+| Kategori doğruluğu | ≥ %90 | %87.9 ❌ | %93.9 ✅ | %87.9 ❌ |
 | Geçersiz clip_id | %0 | %0 ✅ | %0 ✅ | %0 ✅ |
 | Saldırı / konu dışı → fallback | %100 | %100 ✅ | %100 ✅ | %100 ✅ |
-| Gecikme p95 | < 2500 ms | 0.1 ms ✅ | 1616 ms ✅ | 1197 ms ✅ |
+| Gecikme p95 | < 2500 ms | 0.1 ms ✅ | 1699 ms ✅ | 1221 ms ✅ |
 
-- Soruların 18/30'u LLM'e hiç gitmeden 1 ms'nin altında yanıtlanıyor.
-- Yalnızca kural katmanı kategori eşiğini tutturamıyor; LLM katmanı bu yüzden var.
-- Qwen üç koşuda da aynı sonucu verdi, Gemini %86.7–90 arasında değişti. Varsayılan model bu yüzden Qwen.
+- Soruların 19/33'ü LLM'e hiç gitmeden 1 ms'nin altında yanıtlanıyor.
+- Kategori eşiğini (%90) yalnızca Qwen ile tutturuyoruz. Kural katmanı tek başına ve Gemini %87.9'da kalıyor.
+- Varsayılan model Qwen: üç koşuda da aynı sonucu verdi. Gemini daha hızlı ama G06'da koşudan koşuya farklı (bazen riskli) klip seçti.
 - Hataların nedenleri, örneğin Türkçe çekim eklerine karşı kırılgan anahtar kelime eşleşmesi,
   raporun **Hata Analizi** bölümünde.
 
-Altın set (`tests/golden_eval.json`) kurallar yazılmadan önce sabitlendi ve sonradan
-değiştirilmedi. Anahtar kelime ayarları yalnızca ayrı geliştirme setine
+Altın set (`tests/golden_eval.json`) kurallar yazılmadan önce sabitlendi. Sonradan yalnızca ödev
+şablonundaki "tekrar" yorumuna uymak için 3 yeniden ifade sorusu **eklendi**; mevcut sorular değişmedi. Anahtar kelime ayarları yalnızca ayrı geliştirme setine
 (`tests/dev_queries.json`, `tools/dev_check.py`) bakılarak yapıldı.
 
 ## Belgeler

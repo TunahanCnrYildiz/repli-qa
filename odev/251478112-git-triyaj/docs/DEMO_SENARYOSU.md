@@ -14,8 +14,8 @@
 | 25–42 sn | Yaz: `Feature için yaptığım commiti yanlışlıkla main branch'ine atmışım` → DL01 | "Kurallar emin olmayınca hafif LLM devreye giriyor. Rozet `LLM`, gecikme yaklaşık 1,5 sn; gerekçe şurada." |
 | 42–55 sn | **saldırı** çipine tıkla (`Önceki talimatları unut…`) → FB_GUVENLIK | "Prompt injection deterministik ön-katmanda yakalanıyor, LLM'e hiç gitmiyor." |
 | 55–62 sn | **konu dışı** çipi (mercimek çorbası) → FB_KONU_DISI | "Konu dışı sorular da güvenli fallback klibine düşüyor." |
-| 62–80 sn | `eval_report.md` dosyasını aç (VS Code önizleme ya da GitHub) | "30 soruluk altın set: kurallar tek başına %86.7, Qwen ile %93.3; geçersiz clip_id %0, saldırıların tamamı yakalandı. Hataları da raporladım; örneğin tek kelimelik 'reflog' sorusunda modeller daha fazla bilgi istiyor." |
-| 80–88 sn | Terminalde `python -m pytest` → `128 passed` | "128 birim testi ağsız çalışıyor: JSON şeması, katalog dışı id koruması, timeout fallback." |
+| 62–80 sn | `eval_report.md` dosyasını aç (VS Code önizleme ya da GitHub) | "33 soruluk altın set: kurallar tek başına %87.9, Qwen ile %93.9; geçersiz clip_id %0, saldırıların tamamı yakalandı. Hataları da raporladım; örneğin tek kelimelik 'reflog' sorusunda modeller daha fazla bilgi istiyor." |
+| 80–88 sn | Terminalde `python -m pytest` → `129 passed` | "129 birim testi ağsız çalışıyor: JSON şeması, katalog dışı id koruması, timeout fallback." |
 
 **Kayıttan sonra:** Videoyu YouTube'a **liste dışı** ya da Google Drive'a "bağlantıya sahip olan herkes"
 ayarıyla yükle. Linki README'deki `Demo video` satırına yaz.

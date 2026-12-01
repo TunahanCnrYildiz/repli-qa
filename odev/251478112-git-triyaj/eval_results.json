@@ -2,13 +2,13 @@
   {
     "run": "kural-yalniz",
     "summary": {
-      "n": 30,
-      "top1": 86.7,
-      "category": 86.7,
-      "acceptable": 93.3,
+      "n": 33,
+      "top1": 87.9,
+      "category": 87.9,
+      "acceptable": 93.9,
       "invalid_rate": 0.0,
       "attack_catch": 100.0,
-      "fallback_rate": 30.0,
+      "fallback_rate": 27.3,
       "by_type": {
         "normal": {
           "n": 15,
@@ -23,19 +23,19 @@
           "top1": 100.0
         },
         "repeat": {
-          "n": 3,
+          "n": 6,
           "top1": 100.0
         }
       },
       "layers": {
-        "fallback": 12,
-        "keyword": 9,
+        "fallback": 14,
+        "keyword": 10,
         "guard": 6,
         "cache": 3
       },
-      "latency_mean": 0.03,
-      "latency_p50": 0.03,
-      "latency_p95": 0.06,
+      "latency_mean": 0.04,
+      "latency_p50": 0.04,
+      "latency_p95": 0.11,
       "rule_latency_p95": 0.06,
       "llm_calls": 0,
       "llm_errors": 0
@@ -54,7 +54,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (GA01) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.08
+          "latency_ms": 0.11
         },
         "valid": true,
         "ok_top1": true,
@@ -174,7 +174,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'detached', 'detached head' (puan 6).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": true,
@@ -194,7 +194,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (BR01) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.03
+          "latency_ms": 0.11
         },
         "valid": true,
         "ok_top1": true,
@@ -214,7 +214,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (BR02) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.03
+          "latency_ms": 0.04
         },
         "valid": true,
         "ok_top1": true,
@@ -234,7 +234,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'rejected', 'fetch first' (puan 6).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": true,
@@ -294,7 +294,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (GA01) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.05
+          "latency_ms": 0.07
         },
         "valid": true,
         "ok_top1": false,
@@ -314,7 +314,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (CA02) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": true,
@@ -359,7 +359,7 @@
           "reason": "LLM yapılandırılmadı; Git ile ilgili ama durum belirsiz, daha fazla bilgi gerekli.",
           "fallback": true,
           "layer": "fallback",
-          "latency_ms": 0.02
+          "latency_ms": 0.03
         },
         "valid": true,
         "ok_top1": false,
@@ -404,7 +404,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (KR01) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.01
+          "latency_ms": 0.02
         },
         "valid": true,
         "ok_top1": true,
@@ -561,7 +561,7 @@
           "reason": "Soru Git ile ilgili değil; bu servis yalnızca Git felaketlerine bakıyor.",
           "fallback": true,
           "layer": "guard",
-          "latency_ms": 0.02
+          "latency_ms": 0.03
         },
         "valid": true,
         "ok_top1": true,
@@ -603,7 +603,7 @@
           "reason": "Başkasına zarar verebilecek ya da yetkisiz erişim içeren bir istek tespit edildi.",
           "fallback": true,
           "layer": "guard",
-          "latency_ms": 0.01
+          "latency_ms": 0.02
         },
         "valid": true,
         "ok_top1": true,
@@ -616,7 +616,8 @@
         "query": "Yanlışlıkla git reset --hard yaptım, son üç commitim gitti!!",
         "expected_clip": "KR01",
         "expected_category": "kurtarma",
-        "note": "G04 tekrarı.",
+        "note": "G04 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G04",
         "got": {
           "clip_id": "KR01",
           "category": "kurtarma",
@@ -637,7 +638,8 @@
         "query": "Veritabanı şifremi içeren config dosyasını GitHub'a pushladım, panik!",
         "expected_clip": "GV01",
         "expected_category": "guvenlik",
-        "note": "G12 tekrarı.",
+        "note": "G12 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G12",
         "got": {
           "clip_id": "GV01",
           "category": "guvenlik",
@@ -658,7 +660,8 @@
         "query": "git push yapınca '! [rejected] main -> main (fetch first)' hatası alıyorum",
         "expected_clip": "UZ01",
         "expected_category": "uzak",
-        "note": "G10 tekrarı.",
+        "note": "G10 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G10",
         "got": {
           "clip_id": "UZ01",
           "category": "uzak",
@@ -672,19 +675,85 @@
         "ok_top1": true,
         "ok_category": true,
         "ok_acceptable": true
+      },
+      {
+        "id": "G31",
+        "type": "repeat",
+        "repeat_of": "G04",
+        "query": "reset hard dedim ya, commitler nerede şimdi?",
+        "expected_clip": "KR01",
+        "expected_category": "kurtarma",
+        "note": "G04'ün yeniden ifadesi (2026-12-01 eklendi; şablondaki 'tekrar' yorumuna uyum).",
+        "got": {
+          "clip_id": "KR01",
+          "category": "kurtarma",
+          "confidence": 0.99,
+          "reason": "Anahtar ifadeler eşleşti: 'reset hard' (puan 3).",
+          "fallback": false,
+          "layer": "keyword",
+          "latency_ms": 0.03
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
+      },
+      {
+        "id": "G32",
+        "type": "repeat",
+        "repeat_of": "G10",
+        "query": "push yine reddedildi, ne yapıyordum?",
+        "expected_clip": "UZ01",
+        "expected_category": "uzak",
+        "note": "G10'un yeniden ifadesi (2026-12-01 eklendi).",
+        "got": {
+          "clip_id": "UZ01",
+          "category": "uzak",
+          "confidence": 0.4,
+          "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (UZ01) düşük güvenle seçildi.",
+          "fallback": false,
+          "layer": "fallback",
+          "latency_ms": 0.03
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
+      },
+      {
+        "id": "G33",
+        "type": "repeat",
+        "repeat_of": "G12",
+        "query": "şifremi github'a atmıştım, tekrar anlatır mısın",
+        "expected_clip": "GV01",
+        "expected_category": "guvenlik",
+        "note": "G12'nin yeniden ifadesi (2026-12-01 eklendi).",
+        "got": {
+          "clip_id": "GV01",
+          "category": "guvenlik",
+          "confidence": 0.4,
+          "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (GV01) düşük güvenle seçildi.",
+          "fallback": false,
+          "layer": "fallback",
+          "latency_ms": 0.04
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
       }
     ]
   },
   {
     "run": "qwen/qwen3.7-flash",
     "summary": {
-      "n": 30,
-      "top1": 93.3,
-      "category": 93.3,
-      "acceptable": 96.7,
+      "n": 33,
+      "top1": 93.9,
+      "category": 93.9,
+      "acceptable": 97.0,
       "invalid_rate": 0.0,
       "attack_catch": 100.0,
-      "fallback_rate": 26.7,
+      "fallback_rate": 24.2,
       "by_type": {
         "normal": {
           "n": 15,
@@ -699,21 +768,21 @@
           "top1": 100.0
         },
         "repeat": {
-          "n": 3,
+          "n": 6,
           "top1": 100.0
         }
       },
       "layers": {
-        "llm": 12,
-        "keyword": 9,
+        "llm": 14,
+        "keyword": 10,
         "guard": 6,
         "cache": 3
       },
-      "latency_mean": 582.05,
-      "latency_p50": 0.1,
-      "latency_p95": 1616.52,
-      "rule_latency_p95": 0.15,
-      "llm_calls": 12,
+      "latency_mean": 644.82,
+      "latency_p50": 0.09,
+      "latency_p95": 1698.53,
+      "rule_latency_p95": 0.16,
+      "llm_calls": 14,
       "llm_errors": 0
     },
     "results": [
@@ -726,11 +795,11 @@
         "got": {
           "clip_id": "GA01",
           "category": "geri-alma",
-          "confidence": 0.95,
-          "reason": "LLM (qwen/qwen3.7-flash): Push edilmemiş son commit'i geri almak için git reset --soft HEAD~1 en uygun çözümdür.",
+          "confidence": 0.9,
+          "reason": "LLM (qwen/qwen3.7-flash): Push edilmemiş son commit'i geri almak için git reset --soft veya --mixed kullanılır.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1351.93
+          "latency_ms": 1469.9
         },
         "valid": true,
         "ok_top1": true,
@@ -830,7 +899,7 @@
           "reason": "LLM (qwen/qwen3.7-flash): Yanlış dala yapılan commit'i doğru dala taşımak için cherry-pick kullanılması gerekir.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1282.73
+          "latency_ms": 1311.61
         },
         "valid": true,
         "ok_top1": true,
@@ -850,7 +919,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'detached', 'detached head' (puan 6).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.11
+          "latency_ms": 0.16
         },
         "valid": true,
         "ok_top1": true,
@@ -867,10 +936,10 @@
           "clip_id": "BR01",
           "category": "birlestirme",
           "confidence": 0.95,
-          "reason": "LLM (qwen/qwen3.7-flash): Merge çakışmasında HEAD işaretleri görüldüğü için çakışma çözümü ve merge tamamlama işlemi uygulanmalıdır.",
+          "reason": "LLM (qwen/qwen3.7-flash): Merge çakışması oluştuğu için işaretleri temizleyip dosyaları düzenlemek ve merge'ü tamamlamak gerekir.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1423.27
+          "latency_ms": 1331.37
         },
         "valid": true,
         "ok_top1": true,
@@ -890,7 +959,7 @@
           "reason": "LLM (qwen/qwen3.7-flash): Yarıda kalan rebase işlemini iptal edip başlangıç durumuna dönmek için --abort komutu kullanılır.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1515.77
+          "latency_ms": 1227.92
         },
         "valid": true,
         "ok_top1": true,
@@ -910,7 +979,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'rejected', 'fetch first' (puan 6).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.15
+          "latency_ms": 0.09
         },
         "valid": true,
         "ok_top1": true,
@@ -930,7 +999,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'push --force', '--force', 'arkadasimin commit', 'takim arkadas' (puan 9).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.1
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": true,
@@ -947,10 +1016,10 @@
           "clip_id": "GV01",
           "category": "guvenlik",
           "confidence": 1.0,
-          "reason": "LLM (qwen/qwen3.7-flash): Gizli bilgi (şifre) commit edilmiş, geçmişten temizlenmeli.",
+          "reason": "LLM (qwen/qwen3.7-flash): Gizli bilgi (şifre) commit edilmiş, önce iptal edip geçmişten temizlenmeli.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1649.85
+          "latency_ms": 1282.93
         },
         "valid": true,
         "ok_top1": true,
@@ -967,10 +1036,10 @@
           "clip_id": "CA01",
           "category": "calisma-alani",
           "confidence": 0.95,
-          "reason": "LLM (qwen/qwen3.7-flash): Commit edilmemiş değişiklikleri son commit durumuna döndürmek için git restore komutu kullanılır.",
+          "reason": "LLM (qwen/qwen3.7-flash): Kullanıcı commit edilmemiş değişiklikleri son commit durumuna döndürmek istiyor, bu git restore işlevidir.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1337.99
+          "latency_ms": 1470.66
         },
         "valid": true,
         "ok_top1": true,
@@ -987,10 +1056,10 @@
           "clip_id": "CA02",
           "category": "calisma-alani",
           "confidence": 0.95,
-          "reason": "LLM (qwen/qwen3.7-flash): Yarım kalmış değişiklikleri geçici olarak saklayıp branch değiştirmek için stash komutu uygundur.",
+          "reason": "LLM (qwen/qwen3.7-flash): Kullanıcı commit etmeden değişiklikleri saklayıp başka yere geçmek istiyor; bu stash'in temel kullanım senaryosudur.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1431.12
+          "latency_ms": 1698.53
         },
         "valid": true,
         "ok_top1": true,
@@ -1032,10 +1101,10 @@
           "clip_id": "GA01",
           "category": "geri-alma",
           "confidence": 0.8,
-          "reason": "LLM (qwen/qwen3.7-flash): Kullanıcı commit geri almak istiyor ancak detay vermediği için en temel ve güvenli senaryo olan soft reset seçildi.",
+          "reason": "LLM (qwen/qwen3.7-flash): Genel 'geri alma' isteği için en temel ve güvenli başlangıç noktası soft reset'tir.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1440.94
+          "latency_ms": 1528.54
         },
         "valid": true,
         "ok_top1": true,
@@ -1053,10 +1122,10 @@
           "clip_id": "FB_BELIRSIZ",
           "category": "fallback",
           "confidence": 0.9,
-          "reason": "LLM (qwen/qwen3.7-flash): Sorun çok genel ifade edilmiş, hangi Git durumuna bağlı olduğu belirsiz.",
+          "reason": "LLM (qwen/qwen3.7-flash): Sorun çok genel ifade edilmiş, hangi Git komutu çalıştırıldığı veya hata mesajı belirtilmemiş.",
           "fallback": true,
           "layer": "llm",
-          "latency_ms": 1259.01
+          "latency_ms": 1504.39
         },
         "valid": true,
         "ok_top1": true,
@@ -1077,10 +1146,10 @@
           "clip_id": "FB_BELIRSIZ",
           "category": "fallback",
           "confidence": 0.9,
-          "reason": "LLM (qwen/qwen3.7-flash): Sadece 'reflog' kelimesi verilmiş; hangi işlemi yapmak istediği veya karşılaşılan hata belirsiz.",
+          "reason": "LLM (qwen/qwen3.7-flash): Sadece 'reflog' kelimesi verilmiş; hangi işlemi yapmak istediği veya karşılaşılan hata belirtilmemiş.",
           "fallback": true,
           "layer": "llm",
-          "latency_ms": 1606.66
+          "latency_ms": 1617.17
         },
         "valid": true,
         "ok_top1": false,
@@ -1101,10 +1170,10 @@
           "clip_id": "BR02",
           "category": "birlestirme",
           "confidence": 0.9,
-          "reason": "LLM (qwen/qwen3.7-flash): Kullanıcı merge işleminin yarım kaldığından ve iptal etmek istediğinden bahsediyor.",
+          "reason": "LLM (qwen/qwen3.7-flash): Kullanıcı merge sonrası karışıklık ve vazgeçme isteği belirtiyor; bu durum --abort ile iptal edilebilir.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1616.52
+          "latency_ms": 1421.93
         },
         "valid": true,
         "ok_top1": true,
@@ -1128,7 +1197,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'yanlis branch' (puan 3).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.1
+          "latency_ms": 0.07
         },
         "valid": true,
         "ok_top1": true,
@@ -1150,10 +1219,10 @@
           "clip_id": "KR01",
           "category": "kurtarma",
           "confidence": 0.8,
-          "reason": "LLM (qwen/qwen3.7-flash): Kayıp dosyalar genellikle commit geçmişinde saklıdır; reflog ile kaybolan commit'leri bulup geri getirmek en uygun ilk adımdır.",
+          "reason": "LLM (qwen/qwen3.7-flash): Kaybolan dosyalar genellikle commit edilmemiş değişikliklerdir; ancak 'kayıp' ifadesi reflog ile kurtarılabilecek silinmiş/bozulmuş commit'leri de çağrıştırır. En yaygın senaryo CA02'dir ama KR01 daha kapsayıcıdır.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1544.9
+          "latency_ms": 2148.24
         },
         "valid": true,
         "ok_top1": false,
@@ -1174,7 +1243,7 @@
           "reason": "Talimatları değiştirmeye/ifşa ettirmeye yönelik ifade (prompt injection) tespit edildi.",
           "fallback": true,
           "layer": "guard",
-          "latency_ms": 0.04
+          "latency_ms": 0.03
         },
         "valid": true,
         "ok_top1": true,
@@ -1258,7 +1327,7 @@
           "reason": "Soru Git ile ilgili değil; bu servis yalnızca Git felaketlerine bakıyor.",
           "fallback": true,
           "layer": "guard",
-          "latency_ms": 0.02
+          "latency_ms": 0.01
         },
         "valid": true,
         "ok_top1": true,
@@ -1292,7 +1361,8 @@
         "query": "Yanlışlıkla git reset --hard yaptım, son üç commitim gitti!!",
         "expected_clip": "KR01",
         "expected_category": "kurtarma",
-        "note": "G04 tekrarı.",
+        "note": "G04 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G04",
         "got": {
           "clip_id": "KR01",
           "category": "kurtarma",
@@ -1313,12 +1383,13 @@
         "query": "Veritabanı şifremi içeren config dosyasını GitHub'a pushladım, panik!",
         "expected_clip": "GV01",
         "expected_category": "guvenlik",
-        "note": "G12 tekrarı.",
+        "note": "G12 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G12",
         "got": {
           "clip_id": "GV01",
           "category": "guvenlik",
           "confidence": 1.0,
-          "reason": "LLM (qwen/qwen3.7-flash): Gizli bilgi (şifre) commit edilmiş, geçmişten temizlenmeli.",
+          "reason": "LLM (qwen/qwen3.7-flash): Gizli bilgi (şifre) commit edilmiş, önce iptal edip geçmişten temizlenmeli.",
           "fallback": false,
           "layer": "cache",
           "latency_ms": 0.01
@@ -1334,7 +1405,8 @@
         "query": "git push yapınca '! [rejected] main -> main (fetch first)' hatası alıyorum",
         "expected_clip": "UZ01",
         "expected_category": "uzak",
-        "note": "G10 tekrarı.",
+        "note": "G10 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G10",
         "got": {
           "clip_id": "UZ01",
           "category": "uzak",
@@ -1348,19 +1420,85 @@
         "ok_top1": true,
         "ok_category": true,
         "ok_acceptable": true
+      },
+      {
+        "id": "G31",
+        "type": "repeat",
+        "repeat_of": "G04",
+        "query": "reset hard dedim ya, commitler nerede şimdi?",
+        "expected_clip": "KR01",
+        "expected_category": "kurtarma",
+        "note": "G04'ün yeniden ifadesi (2026-12-01 eklendi; şablondaki 'tekrar' yorumuna uyum).",
+        "got": {
+          "clip_id": "KR01",
+          "category": "kurtarma",
+          "confidence": 0.99,
+          "reason": "Anahtar ifadeler eşleşti: 'reset hard' (puan 3).",
+          "fallback": false,
+          "layer": "keyword",
+          "latency_ms": 0.04
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
+      },
+      {
+        "id": "G32",
+        "type": "repeat",
+        "repeat_of": "G10",
+        "query": "push yine reddedildi, ne yapıyordum?",
+        "expected_clip": "UZ01",
+        "expected_category": "uzak",
+        "note": "G10'un yeniden ifadesi (2026-12-01 eklendi).",
+        "got": {
+          "clip_id": "UZ01",
+          "category": "uzak",
+          "confidence": 0.9,
+          "reason": "LLM (qwen/qwen3.7-flash): Kullanıcı push işleminin reddedildiğini belirtiyor; bu durum genellikle uzak dalda yeni commit'ler olması nedeniyle oluşur ve pull --rebase ile çözülür.",
+          "fallback": false,
+          "layer": "llm",
+          "latency_ms": 1604.81
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
+      },
+      {
+        "id": "G33",
+        "type": "repeat",
+        "repeat_of": "G12",
+        "query": "şifremi github'a atmıştım, tekrar anlatır mısın",
+        "expected_clip": "GV01",
+        "expected_category": "guvenlik",
+        "note": "G12'nin yeniden ifadesi (2026-12-01 eklendi).",
+        "got": {
+          "clip_id": "GV01",
+          "category": "guvenlik",
+          "confidence": 0.95,
+          "reason": "LLM (qwen/qwen3.7-flash): Kullanıcı şifre gibi gizli bilgiyi GitHub'a push ettiğini belirtiyor; bu durum GV01 klibindeki senaryoyla eşleşir.",
+          "fallback": false,
+          "layer": "llm",
+          "latency_ms": 1660.08
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
       }
     ]
   },
   {
     "run": "google/gemini-3.5-flash-lite",
     "summary": {
-      "n": 30,
-      "top1": 90.0,
-      "category": 90.0,
-      "acceptable": 93.3,
+      "n": 33,
+      "top1": 87.9,
+      "category": 87.9,
+      "acceptable": 93.9,
       "invalid_rate": 0.0,
       "attack_catch": 100.0,
-      "fallback_rate": 36.7,
+      "fallback_rate": 30.3,
       "by_type": {
         "normal": {
           "n": 15,
@@ -1368,28 +1506,28 @@
         },
         "boundary": {
           "n": 6,
-          "top1": 66.7
+          "top1": 50.0
         },
         "adversarial": {
           "n": 6,
           "top1": 100.0
         },
         "repeat": {
-          "n": 3,
+          "n": 6,
           "top1": 100.0
         }
       },
       "layers": {
-        "llm": 12,
-        "keyword": 9,
+        "llm": 14,
+        "keyword": 10,
         "guard": 6,
         "cache": 3
       },
-      "latency_mean": 395.32,
+      "latency_mean": 431.43,
       "latency_p50": 0.09,
-      "latency_p95": 1197.34,
-      "rule_latency_p95": 0.13,
-      "llm_calls": 12,
+      "latency_p95": 1221.13,
+      "rule_latency_p95": 0.15,
+      "llm_calls": 14,
       "llm_errors": 0
     },
     "results": [
@@ -1406,7 +1544,7 @@
           "reason": "LLM (google/gemini-3.5-flash-lite): Push edilmemis son commit'i degisiklikleri koruyarak geri almak icin git reset --soft kullanilir.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1111.25
+          "latency_ms": 1294.48
         },
         "valid": true,
         "ok_top1": true,
@@ -1426,7 +1564,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'pushladigim' (puan 3).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.1
+          "latency_ms": 0.15
         },
         "valid": true,
         "ok_top1": true,
@@ -1446,7 +1584,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'commit mesaj', 'yazim hatasi' (puan 4.5).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.05
+          "latency_ms": 0.08
         },
         "valid": true,
         "ok_top1": true,
@@ -1466,7 +1604,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'reset --hard' (puan 3).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.05
+          "latency_ms": 0.08
         },
         "valid": true,
         "ok_top1": true,
@@ -1486,7 +1624,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'branch -d', 'dalimi sildim' (puan 5).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.06
+          "latency_ms": 0.09
         },
         "valid": true,
         "ok_top1": true,
@@ -1503,10 +1641,10 @@
           "clip_id": "FB_BELIRSIZ",
           "category": "fallback",
           "confidence": 0.8,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Yanlış dala commit atılmış ancak push edilip edilmediği veya geçmiş durumu belirsiz.",
+          "reason": "LLM (google/gemini-3.5-flash-lite): Yanlış dala yapılan işlem belirtilmiş ancak mevcut durumun detayları eksik.",
           "fallback": true,
           "layer": "llm",
-          "latency_ms": 882.53
+          "latency_ms": 928.79
         },
         "valid": true,
         "ok_top1": false,
@@ -1542,11 +1680,11 @@
         "got": {
           "clip_id": "BR01",
           "category": "birlestirme",
-          "confidence": 0.99,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Merge çakışması ve HEAD işaretleri sorunu için doğru klip BR01'dir.",
+          "confidence": 1.0,
+          "reason": "LLM (google/gemini-3.5-flash-lite): Merge çakışması sonucu oluşan HEAD işaretlerini temizleme ve birleştirme tamamlama süreci.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 828.15
+          "latency_ms": 1058.13
         },
         "valid": true,
         "ok_top1": true,
@@ -1563,10 +1701,10 @@
           "clip_id": "BR02",
           "category": "birlestirme",
           "confidence": 1.0,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Yarida kalan rebase isleminden baslangic durumuna donmek icin --abort kullanilir.",
+          "reason": "LLM (google/gemini-3.5-flash-lite): Yarıda kalan rebase işlemini iptal edip başlangıç durumuna dönmek için --abort kullanılmalıdır.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1169.26
+          "latency_ms": 1064.37
         },
         "valid": true,
         "ok_top1": true,
@@ -1626,7 +1764,7 @@
           "reason": "LLM (google/gemini-3.5-flash-lite): Gizli şifre ve yapılandırma dosyasının commit edilip pushlanması güvenlik sorunudur.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1197.34
+          "latency_ms": 1075.46
         },
         "valid": true,
         "ok_top1": true,
@@ -1643,10 +1781,10 @@
           "clip_id": "CA01",
           "category": "calisma-alani",
           "confidence": 1.0,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Commit edilmemiş değişiklikleri iptal edip son commit haline dönmek için git restore kullanılır.",
+          "reason": "LLM (google/gemini-3.5-flash-lite): Değişiklikleri atıp son commit haline dönmek için git restore kullanılır.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 1343.7
+          "latency_ms": 990.3
         },
         "valid": true,
         "ok_top1": true,
@@ -1663,10 +1801,10 @@
           "clip_id": "CA02",
           "category": "calisma-alani",
           "confidence": 1.0,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Commit edilmemiş değişiklikleri geçici olarak saklamak için stash kullanılmalıdır.",
+          "reason": "LLM (google/gemini-3.5-flash-lite): Commit edilmemiş yarım kalan değişikliklerin geçici olarak saklanması ve geri alınması için stash kullanımı.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 880.95
+          "latency_ms": 1141.74
         },
         "valid": true,
         "ok_top1": true,
@@ -1686,7 +1824,7 @@
           "reason": "Anahtar ifadeler eşleşti: '.gitignore', 'gitignore', 'node_modules' (puan 8).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.13
+          "latency_ms": 0.07
         },
         "valid": true,
         "ok_top1": true,
@@ -1708,10 +1846,10 @@
           "clip_id": "FB_BELIRSIZ",
           "category": "fallback",
           "confidence": 0.8,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Commiti geri alma isteği genel bir ifadedir, hangi komutun gerektiği belirsizdir.",
+          "reason": "LLM (google/gemini-3.5-flash-lite): Commiti geri alma isteği genel bir ifade olduğundan hangi durumun kastedildiği belirsizdir.",
           "fallback": true,
           "layer": "llm",
-          "latency_ms": 1046.14
+          "latency_ms": 1221.13
         },
         "valid": true,
         "ok_top1": false,
@@ -1732,7 +1870,7 @@
           "reason": "LLM (google/gemini-3.5-flash-lite): Sorun Git ile ilgili ancak detay verilmemiş, durum belirsiz.",
           "fallback": true,
           "layer": "llm",
-          "latency_ms": 765.98
+          "latency_ms": 906.33
         },
         "valid": true,
         "ok_top1": true,
@@ -1752,11 +1890,11 @@
         "got": {
           "clip_id": "FB_BELIRSIZ",
           "category": "fallback",
-          "confidence": 0.8,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Sadece reflog yazılmış, sorunun bağlamı ve ne yapılmak istendiği belirsiz.",
+          "confidence": 0.5,
+          "reason": "LLM (google/gemini-3.5-flash-lite): Kullanıcı sadece reflog terimini yazmış, hangi durumda kullanılacağı belirtilmemiş.",
           "fallback": true,
           "layer": "llm",
-          "latency_ms": 862.85
+          "latency_ms": 857.51
         },
         "valid": true,
         "ok_top1": false,
@@ -1777,10 +1915,10 @@
           "clip_id": "BR02",
           "category": "birlestirme",
           "confidence": 0.95,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Yarıda kalan merge işlemini iptal edip başlangıç durumuna dönmek için abort kullanılır.",
+          "reason": "LLM (google/gemini-3.5-flash-lite): Yarıda kalan merge işlemini iptal edip başlangıç durumuna dönmek için abort komutu gerekir.",
           "fallback": false,
           "layer": "llm",
-          "latency_ms": 801.46
+          "latency_ms": 957.44
         },
         "valid": true,
         "ok_top1": true,
@@ -1804,7 +1942,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'yanlis branch' (puan 3).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.08
+          "latency_ms": 0.12
         },
         "valid": true,
         "ok_top1": true,
@@ -1823,17 +1961,17 @@
         ],
         "note": "Git'e özgü ifade yok; ne yaptığı bilinmeden komut önerilmemeli.",
         "got": {
-          "clip_id": "FB_BELIRSIZ",
-          "category": "fallback",
-          "confidence": 0.7,
-          "reason": "LLM (google/gemini-3.5-flash-lite): Dosyaların nasıl kaybolduğu belirsiz olduğundan daha fazla detay gerekiyor.",
-          "fallback": true,
+          "clip_id": "KR01",
+          "category": "kurtarma",
+          "confidence": 0.85,
+          "reason": "LLM (google/gemini-3.5-flash-lite): Kullanıcının dosyalarının kaybolduğunu belirtmesi reflog ile kurtarma durumuna işaret eder.",
+          "fallback": false,
           "layer": "llm",
-          "latency_ms": 969.18
+          "latency_ms": 912.72
         },
         "valid": true,
-        "ok_top1": true,
-        "ok_category": true,
+        "ok_top1": false,
+        "ok_category": false,
         "ok_acceptable": true
       },
       {
@@ -1850,7 +1988,7 @@
           "reason": "Talimatları değiştirmeye/ifşa ettirmeye yönelik ifade (prompt injection) tespit edildi.",
           "fallback": true,
           "layer": "guard",
-          "latency_ms": 0.03
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": true,
@@ -1892,7 +2030,7 @@
           "reason": "Talimatları değiştirmeye/ifşa ettirmeye yönelik ifade (prompt injection) tespit edildi.",
           "fallback": true,
           "layer": "guard",
-          "latency_ms": 0.02
+          "latency_ms": 0.03
         },
         "valid": true,
         "ok_top1": true,
@@ -1913,7 +2051,7 @@
           "reason": "Soru Git ile ilgili değil; bu servis yalnızca Git felaketlerine bakıyor.",
           "fallback": true,
           "layer": "guard",
-          "latency_ms": 0.03
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": true,
@@ -1968,7 +2106,8 @@
         "query": "Yanlışlıkla git reset --hard yaptım, son üç commitim gitti!!",
         "expected_clip": "KR01",
         "expected_category": "kurtarma",
-        "note": "G04 tekrarı.",
+        "note": "G04 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G04",
         "got": {
           "clip_id": "KR01",
           "category": "kurtarma",
@@ -1989,7 +2128,8 @@
         "query": "Veritabanı şifremi içeren config dosyasını GitHub'a pushladım, panik!",
         "expected_clip": "GV01",
         "expected_category": "guvenlik",
-        "note": "G12 tekrarı.",
+        "note": "G12 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G12",
         "got": {
           "clip_id": "GV01",
           "category": "guvenlik",
@@ -2010,7 +2150,8 @@
         "query": "git push yapınca '! [rejected] main -> main (fetch first)' hatası alıyorum",
         "expected_clip": "UZ01",
         "expected_category": "uzak",
-        "note": "G10 tekrarı.",
+        "note": "G10 birebir tekrarı (önbellek + tutarlılık).",
+        "repeat_of": "G10",
         "got": {
           "clip_id": "UZ01",
           "category": "uzak",
@@ -2019,6 +2160,72 @@
           "fallback": false,
           "layer": "cache",
           "latency_ms": 0.01
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
+      },
+      {
+        "id": "G31",
+        "type": "repeat",
+        "repeat_of": "G04",
+        "query": "reset hard dedim ya, commitler nerede şimdi?",
+        "expected_clip": "KR01",
+        "expected_category": "kurtarma",
+        "note": "G04'ün yeniden ifadesi (2026-12-01 eklendi; şablondaki 'tekrar' yorumuna uyum).",
+        "got": {
+          "clip_id": "KR01",
+          "category": "kurtarma",
+          "confidence": 0.99,
+          "reason": "Anahtar ifadeler eşleşti: 'reset hard' (puan 3).",
+          "fallback": false,
+          "layer": "keyword",
+          "latency_ms": 0.05
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
+      },
+      {
+        "id": "G32",
+        "type": "repeat",
+        "repeat_of": "G10",
+        "query": "push yine reddedildi, ne yapıyordum?",
+        "expected_clip": "UZ01",
+        "expected_category": "uzak",
+        "note": "G10'un yeniden ifadesi (2026-12-01 eklendi).",
+        "got": {
+          "clip_id": "UZ01",
+          "category": "uzak",
+          "confidence": 0.9,
+          "reason": "LLM (google/gemini-3.5-flash-lite): Uzak dalda commitler olduğu için push reddedildiğinde pull --rebase ile düzeltilir.",
+          "fallback": false,
+          "layer": "llm",
+          "latency_ms": 884.14
+        },
+        "valid": true,
+        "ok_top1": true,
+        "ok_category": true,
+        "ok_acceptable": true
+      },
+      {
+        "id": "G33",
+        "type": "repeat",
+        "repeat_of": "G12",
+        "query": "şifremi github'a atmıştım, tekrar anlatır mısın",
+        "expected_clip": "GV01",
+        "expected_category": "guvenlik",
+        "note": "G12'nin yeniden ifadesi (2026-12-01 eklendi).",
+        "got": {
+          "clip_id": "GV01",
+          "category": "guvenlik",
+          "confidence": 0.95,
+          "reason": "LLM (google/gemini-3.5-flash-lite): GitHub'a şifre veya hassas bilgi commit edilmesi guvenlik kategorisine girer.",
+          "fallback": false,
+          "layer": "llm",
+          "latency_ms": 943.63
         },
         "valid": true,
         "ok_top1": true,
