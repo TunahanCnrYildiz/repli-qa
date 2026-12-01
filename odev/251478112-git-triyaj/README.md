@@ -38,7 +38,7 @@ sorular güvenli fallback klibine düşer.
 
 ## Demo video
 
-▶ **60–90 sn demo:** _(link eklenecek)_
+▶ **60–90 sn demo (64 sn):** https://drive.google.com/file/d/1bGj1-YWPC4YtP4x8EBycRgtOF_ryWIHG/view?usp=sharing
 
 Video, gerçek uygulama ve gerçek LLM ile otomatik kaydedildi: `python tools/demo_video.py`.
 Betik, uygulamayı Playwright ile Edge'de sürüyor; klip seslerini klibin oynadığı anlara yerleştiriyor.
