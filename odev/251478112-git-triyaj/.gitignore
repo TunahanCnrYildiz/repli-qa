@@ -3,4 +3,4 @@ __pycache__/
 .pytest_cache/
 tools/.cache/
 tools/voice/*.mp3
-demo/
+demo/raw/
