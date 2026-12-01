@@ -100,3 +100,15 @@ def test_long_query_truncated_not_rejected(port):
     body = json.dumps({"query": "reset --hard attım commitlerim gitti " + "a" * 5000}).encode()
     resp, data = request(port, "POST", "/api/route", body, {"Content-Type": "application/json"})
     assert resp.status == 200 and validate_contract(json.loads(data), CAT) == []
+
+
+def test_rate_limit_429():
+    server = make_server(Router(CAT, None), 0, rate_limit_per_min=2)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    body = json.dumps({"query": "merge conflict"}).encode()
+    hdr = {"Content-Type": "application/json", "X-Forwarded-For": "203.0.113.7, 10.0.0.1"}
+    codes = [request(port, "POST", "/api/route", body, hdr)[0].status for _ in range(3)]
+    other = request(port, "POST", "/api/route", body, {"Content-Type": "application/json", "X-Forwarded-For": "198.51.100.2"})
+    server.shutdown()
+    assert codes == [200, 200, 429] and other[0].status == 200

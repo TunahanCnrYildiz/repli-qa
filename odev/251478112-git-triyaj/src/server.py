@@ -13,6 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 from src.catalog import ROOT, read_transcript
 from src.config import get_settings
+from src.limits import RateLimiter
 from src.router import Router, make_router
 
 INDEX = ROOT / "web" / "index.html"
@@ -23,7 +24,8 @@ TYPES = {"mp4": "video/mp4", "txt": "text/plain; charset=utf-8", "jpg": "image/j
 RANGE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
 
-def make_handler(router: Router):
+def make_handler(router: Router, limiter: RateLimiter | None = None):
+    limiter = limiter or RateLimiter(0)
     catalog_payload = [
         {
             "id": c.id, "category": c.category, "kind": c.kind, "title": c.title,
@@ -66,8 +68,10 @@ def make_handler(router: Router):
             if path == "/api/catalog":
                 return self._json(200, catalog_payload)
             if path == "/api/health":
+                budget = getattr(router.llm, "remaining", None)
                 return self._json(200, {"llm": router.llm is not None, "model": router.model,
-                                        "timeout_ms": int(router.timeout_s * 1000)})
+                                        "timeout_ms": int(router.timeout_s * 1000),
+                                        "llm_budget_left": budget() if budget else None})
             if path == "/favicon.ico":
                 return self._send(204, b"", "image/x-icon")
             if path.startswith("/clips/"):
@@ -79,6 +83,9 @@ def make_handler(router: Router):
         def do_POST(self):  # noqa: N802
             if urlsplit(self.path).path != "/api/route":
                 return self._error(404, "bulunamadı")
+            if not limiter.allow(self._client_ip()):
+                self.close_connection = True
+                return self._json(429, {"error": "çok fazla istek; bir dakika sonra tekrar dene"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
@@ -106,6 +113,10 @@ def make_handler(router: Router):
                   f"{payload['query'][:60]!r}", flush=True)
             return self._json(200, result)
 
+        def _client_ip(self) -> str:
+            forwarded = self.headers.get("X-Forwarded-For", "")  # set by the hosting proxy
+            return forwarded.split(",")[0].strip() or self.client_address[0]
+
         def _clip(self, name: str):
             if not CLIP_NAME.match(name) or not (CLIPS / name).is_file():
                 return self._error(404, "bulunamadı")
@@ -131,8 +142,8 @@ def make_handler(router: Router):
     return Handler
 
 
-def make_server(router: Router, port: int) -> ThreadingHTTPServer:
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(router))
+def make_server(router: Router, port: int, host: str = "127.0.0.1", rate_limit_per_min: int = 0) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer((host, port), make_handler(router, RateLimiter(rate_limit_per_min)))
     server.daemon_threads = True
     return server
 
@@ -142,7 +153,7 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     settings = get_settings()
     router = make_router(settings)
-    server = make_server(router, settings.port)
+    server = make_server(router, settings.port, settings.host, settings.rate_limit_per_min)
     llm = f"açık ({router.model})" if router.llm else "kapalı (.env içinde OPENROUTER_API_KEY yok; yalnızca kural katmanı)"
     print(f"Git Triyaj → http://localhost:{server.server_address[1]}   LLM: {llm}", flush=True)
     try:

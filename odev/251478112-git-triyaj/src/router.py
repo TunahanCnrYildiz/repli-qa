@@ -151,6 +151,9 @@ def make_router(settings: Settings | None = None, model: str | None = None, use_
     llm = None
     if use_llm and settings.api_key:
         llm = OpenRouterClient(settings.api_key, model or settings.model, settings.timeout_ms / 1000)
+        if settings.llm_daily_budget > 0:
+            from src.limits import BudgetedLLM
+            llm = BudgetedLLM(llm, settings.llm_daily_budget)
     return Router(load_catalog(), llm, timeout_ms=settings.timeout_ms)
 
 

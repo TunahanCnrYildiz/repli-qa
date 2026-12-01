@@ -294,7 +294,7 @@
     } catch (err) {
       if (req !== state.req) return;
       loopV.pause();
-      stageMsg(`sunucuya ulaşılamadı: ${err.message}`, true);
+      stageMsg(err.message.startsWith("çok fazla") ? err.message : `sunucuya ulaşılamadı: ${err.message}`, true);
       $("send").disabled = false;
       return;
     }

@@ -18,6 +18,9 @@ class Settings:
     model_b: str | None
     timeout_ms: int
     port: int
+    host: str = "127.0.0.1"
+    rate_limit_per_min: int = 30
+    llm_daily_budget: int = 0  # 0 = unlimited
 
 
 def load_env(path: Path) -> dict[str, str]:
@@ -48,4 +51,7 @@ def get_settings(env_path: Path = ENV_PATH) -> Settings:
         model_b=get("OPENROUTER_MODEL_B") or None,
         timeout_ms=int(get("ROUTER_TIMEOUT_MS", "2500") or 2500),
         port=int(get("PORT", "8000") or 8000),
+        host=get("HOST", "127.0.0.1") or "127.0.0.1",
+        rate_limit_per_min=int(get("RATE_LIMIT_PER_MIN", "30") or 30),
+        llm_daily_budget=int(get("LLM_DAILY_BUDGET", "0") or 0),
     )
