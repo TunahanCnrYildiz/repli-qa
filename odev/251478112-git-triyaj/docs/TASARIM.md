@@ -1,5 +1,9 @@
 # Tasarım Belgesi — Git Triyaj (`251478112-git-triyaj`)
 
+> **Not:** Bu belge kod yazılmadan önce (2026-12-01) yazıldı ve onaylandı; tasarımın koddan önce
+> yapıldığını göstermek için olduğu gibi bırakıldı. Uygulama sırasında değişenler en altta,
+> **"Uygulama sırasında değişenler"** bölümünde.
+
 - **Tarih:** 2026-12-01 · **Teslim:** 2026-12-04 23:59 · **Ekip:** bireysel
 - **Ders:** YZM301 — repli-qa sprint ödevi, **Yol B** (özgün klip seti)
 
@@ -259,3 +263,16 @@ Her madde: `id`, `type`, `query`, `expected_clip`, `expected_category`, isteğe 
   örn. bir Qwen ve bir Llama/Gemini Flash türevi) — model listesi uygulama anında doğrulanır.
 - Klip görsel detayları (renkler, font, rozet), seslendirme sesi ve hızı.
 - Arayüz renk/tipografi detayları (akademi-lab'dan ilham alınabilir, kopyalanmaz).
+
+## 15. Uygulama sırasında değişenler
+
+| Konu | Tasarımda | Uygulamada | Neden |
+|---|---|---|---|
+| Altın set | 30 soru (3 birebir tekrar) | 33 soru (3 birebir + 3 yeniden ifade tekrar) | Ödev şablonu `repeat`'i yeniden ifade edilmiş soru olarak yorumluyor; mevcut sorulara dokunulmadı. |
+| Seslendirme | edge-tts `tr-TR-AhmetNeural` | ElevenLabs Türkçe ses (web arayüzünden kayıt, `tools/voice/`) | Microsoft sesleri (Ahmet, sonra Ava) fazla yapay bulundu. |
+| LLM isteği | `temperature=0`, `max_tokens=200` | + `reasoning: {enabled: false}`; model reddederse `effort: minimal` ile tekrar | Qwen gizli reasoning'e token harcayıp boş dönüyordu; Gemini reasoning'in kapatılmasını kabul etmiyor. |
+| Varsayılan modeller | "bir Qwen ve bir Llama/Gemini Flash türevi" | `qwen/qwen3.7-flash` (A), `google/gemini-3.5-flash-lite` (B) | O günkü OpenRouter listesinden hafif ve ucuz modeller. |
+| Guard | Alt dize kalıpları | Kelime sınırlı kalıplar + Unicode NFC normalize | Bağımsız inceleme, gerçek Git sorularının saldırı sayıldığını ve NFD girdinin bozulduğunu buldu. |
+| Önbellek | Sınırsız sözlük | 512 kayıtlık LRU | İnceleme bulgusu (bellek sınırı). |
+| Sunucu | 3 uç nokta | + `/api/health` (arayüz başlığında LLM durumu), 10 sn istemci zaman aşımı | Şeffaflık ve dayanıklılık. |
+| Demo videosu | Kullanıcı ekran kaydı alır | `tools/demo_video.py` gerçek uygulamayı Playwright ile sürüp kaydediyor | Tekrarlanabilir, 64 sn. |

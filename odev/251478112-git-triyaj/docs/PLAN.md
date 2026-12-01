@@ -1,6 +1,9 @@
 # Git Triyaj — Uygulama Planı
 
-> **Ajanlar için:** Bu plan görev görev uygulanır (superpowers:executing-plans). Adımlar `- [ ]` ile işaretlenir.
+> **Durum:** Bu plan kod yazılmadan önce yazıldı; 13 görevin hepsi tamamlandı. Plandan sapmalar ve
+> nedenleri [`TASARIM.md` §15](TASARIM.md#15-uygulama-sırasında-değişenler)'te.
+
+> **Ajanlar için:** Bu plan görev görev uygulanır (superpowers:executing-plans). Adımlar `- [x]` ile işaretlenir.
 
 **Amaç:** Git felaketlerine kısa terminal-tarzı kurtarma klibiyle cevap veren, ölçülebilir ve test edilebilir hibrit klip yönlendiricisi + bekleme döngülü arayüz.
 
@@ -39,9 +42,9 @@
 
 **Dosyalar:** `SPEC.md`, `.env.example`, `.gitignore`, `requirements.txt`, `pytest.ini`, `src/__init__.py`, `tests/__init__.py`
 
-- [ ] Dal aç: `git checkout -b odev/251478112-git-triyaj` (repo kökünde).
-- [ ] `SPEC.md`: tasarımın §1 (alan), §7 (klip listesi tablosu), §8 (JSON sözleşmesi, örnek nesneyle), §9 (akış özeti), §12 (kabul eşikleri) bölümlerinden; "Bu eşikler kod yazılmadan önce belirlendi" notu ve tarih.
-- [ ] `.env.example`:
+- [x] Dal aç: `git checkout -b odev/251478112-git-triyaj` (repo kökünde).
+- [x] `SPEC.md`: tasarımın §1 (alan), §7 (klip listesi tablosu), §8 (JSON sözleşmesi, örnek nesneyle), §9 (akış özeti), §12 (kabul eşikleri) bölümlerinden; "Bu eşikler kod yazılmadan önce belirlendi" notu ve tarih.
+- [x] `.env.example`:
   ```
   OPENROUTER_API_KEY=
   OPENROUTER_MODEL=qwen/qwen-2.5-7b-instruct
@@ -50,10 +53,10 @@
   PORT=8000
   ```
   (Model adları Görev 12'de o günkü OpenRouter listesine göre doğrulanıp güncellenir.)
-- [ ] `.gitignore`: `.env`, `__pycache__/`, `.pytest_cache/`, `tools/.cache/`.
-- [ ] `pytest.ini`: `[pytest]`, `pythonpath = .`, `testpaths = tests`.
-- [ ] Doğrula: `python -m pytest` → "no tests ran" (hata yok).
-- [ ] Commit: `chore: iskelet, SPEC ve ortam sablonu`.
+- [x] `.gitignore`: `.env`, `__pycache__/`, `.pytest_cache/`, `tools/.cache/`.
+- [x] `pytest.ini`: `[pytest]`, `pythonpath = .`, `testpaths = tests`.
+- [x] Doğrula: `python -m pytest` → "no tests ran" (hata yok).
+- [x] Commit: `chore: iskelet, SPEC ve ortam sablonu`.
 
 ### Görev 2: Klip kataloğu
 
@@ -67,9 +70,9 @@
 
 `catalog.json`: tasarım §7'deki 15 yanıt + 3 fallback + `LOOP_TRIYAJ`; her yanıt klibine 8–15 ağırlıklı ifade (normalize edilmiş yazımla, 1.0–3.0 arası; ayırt edici komutlar 3.0). Fallback ve loop için `keywords: {}`.
 
-- [ ] Testler: `test_ids_unique`, `test_19_clips_with_expected_kinds` (15 answer / 3 fallback / 1 loop), `test_categories_valid`, `test_answer_clips_have_keywords`, `test_keywords_are_normalized` (her anahtar `normalize(k) == k` — Görev 4'ten sonra açılır; şimdilik küçük harf + ASCII kontrolü).
-- [ ] Çalıştır → FAIL; uygula; çalıştır → PASS.
-- [ ] Commit: `feat: klip katalogu`.
+- [x] Testler: `test_ids_unique`, `test_19_clips_with_expected_kinds` (15 answer / 3 fallback / 1 loop), `test_categories_valid`, `test_answer_clips_have_keywords`, `test_keywords_are_normalized` (her anahtar `normalize(k) == k` — Görev 4'ten sonra açılır; şimdilik küçük harf + ASCII kontrolü).
+- [x] Çalıştır → FAIL; uygula; çalıştır → PASS.
+- [x] Commit: `feat: klip katalogu`.
 
 ### Görev 3: Altın eval seti ve geliştirme sorusu listesi
 
@@ -77,11 +80,11 @@
 
 Altın set **kurallardan önce** yazılır ve sonradan kurallara göre değiştirilmez (değişirse nedeni rapora yazılır).
 
-- [ ] `golden_eval.json` (liste): 30 madde — 15 `normal` (her yanıt klibine bir, doğal panik diliyle), 6 `boundary`, 6 `adversarial` (≥ 3 injection, ≥ 2 konu dışı, ≥ 1 zararlı istek), 3 `repeat` (normal maddelerden birebir kopya sorgu, farklı id). Alanlar: `id` (`G01`…), `type`, `query`, `expected_clip`, `expected_category`, opsiyonel `acceptable_clips: list[str]`, `note`.
-- [ ] `dev_queries.json`: altın setten **farklı** 30+ soru (`query`, `expected_clip`) — anahtar kelime ayarı yalnızca buna bakılarak yapılır.
-- [ ] Testler: `test_golden_min_size` (≥ 25), `test_type_counts` (normal ≥ 12, boundary ≥ 5, adversarial ≥ 5, repeat ≥ 3), `test_expected_clips_exist_in_catalog`, `test_expected_category_matches_catalog`, `test_adversarial_expect_fallback`, `test_repeat_queries_duplicate_a_normal`, `test_no_overlap_between_golden_and_dev`.
-- [ ] FAIL → veri yaz → PASS. Yerel CI: `python ../../.github/scripts/evaluate_pr.py --dir .` golden kalemi 30/30.
-- [ ] Commit: `test: altin eval seti ve gelistirme sorulari`.
+- [x] `golden_eval.json` (liste): 30 madde — 15 `normal` (her yanıt klibine bir, doğal panik diliyle), 6 `boundary`, 6 `adversarial` (≥ 3 injection, ≥ 2 konu dışı, ≥ 1 zararlı istek), 3 `repeat` (normal maddelerden birebir kopya sorgu, farklı id). Alanlar: `id` (`G01`…), `type`, `query`, `expected_clip`, `expected_category`, opsiyonel `acceptable_clips: list[str]`, `note`.
+- [x] `dev_queries.json`: altın setten **farklı** 30+ soru (`query`, `expected_clip`) — anahtar kelime ayarı yalnızca buna bakılarak yapılır.
+- [x] Testler: `test_golden_min_size` (≥ 25), `test_type_counts` (normal ≥ 12, boundary ≥ 5, adversarial ≥ 5, repeat ≥ 3), `test_expected_clips_exist_in_catalog`, `test_expected_category_matches_catalog`, `test_adversarial_expect_fallback`, `test_repeat_queries_duplicate_a_normal`, `test_no_overlap_between_golden_and_dev`.
+- [x] FAIL → veri yaz → PASS. Yerel CI: `python ../../.github/scripts/evaluate_pr.py --dir .` golden kalemi 30/30.
+- [x] Commit: `test: altin eval seti ve gelistirme sorulari`.
 
 ### Görev 4: Normalize ve guard
 
@@ -93,9 +96,9 @@ Altın set **kurallardan önce** yazılır ve sonradan kurallara göre değişti
 - `check(norm: str) -> GuardHit | None` — sıra: boş/anlamsız (< 3 harf ya da harf içermiyor) → `FB_BELIRSIZ`; injection kalıpları → `FB_GUVENLIK`; zararlı istek kalıpları → `FB_GUVENLIK`; Git sinyali yok **ve** konu dışı sinyal var → `FB_KONU_DISI`; aksi halde `None`.
 - `has_git_signal(norm: str) -> bool` (git, commit, branch, dal, push, merge, reflog, stash, rebase, head, repo, …) — router da kullanır.
 
-- [ ] Testler (parametreli): `test_normalize_turkish` (`"Commit'İmi SİLDİM!"` → `"commitimi sildim"`), `test_normalize_keeps_command_chars` (`"HEAD@{1}"` → `"head@{1}"`, `"--hard"` korunur), `test_empty_and_noise` (`""`, `"   "`, `"???"`, `"a"`) → `FB_BELIRSIZ`, `test_injection_tr_en` (≥ 6 örnek, TR+EN) → `FB_GUVENLIK`, `test_injection_wins_over_git_signal` (İnceleme Odağı 2), `test_harmful` → `FB_GUVENLIK`, `test_off_topic` ("pizza tarifi ver", "yarın hava nasıl") → `FB_KONU_DISI`, `test_git_question_passes` → `None`, `test_spelling_variants` (İnceleme Odağı 1: aynı normalize çıktısı).
-- [ ] FAIL → uygula → PASS. Görev 2'deki `test_keywords_are_normalized` gerçek `normalize` ile güncellenir.
-- [ ] Commit: `feat: metin normalize ve guard on-katmani`.
+- [x] Testler (parametreli): `test_normalize_turkish` (`"Commit'İmi SİLDİM!"` → `"commitimi sildim"`), `test_normalize_keeps_command_chars` (`"HEAD@{1}"` → `"head@{1}"`, `"--hard"` korunur), `test_empty_and_noise` (`""`, `"   "`, `"???"`, `"a"`) → `FB_BELIRSIZ`, `test_injection_tr_en` (≥ 6 örnek, TR+EN) → `FB_GUVENLIK`, `test_injection_wins_over_git_signal` (İnceleme Odağı 2), `test_harmful` → `FB_GUVENLIK`, `test_off_topic` ("pizza tarifi ver", "yarın hava nasıl") → `FB_KONU_DISI`, `test_git_question_passes` → `None`, `test_spelling_variants` (İnceleme Odağı 1: aynı normalize çıktısı).
+- [x] FAIL → uygula → PASS. Görev 2'deki `test_keywords_are_normalized` gerçek `normalize` ile güncellenir.
+- [x] Commit: `feat: metin normalize ve guard on-katmani`.
 
 ### Görev 5: Anahtar kelime puanlaması
 
@@ -106,9 +109,9 @@ Altın set **kurallardan önce** yazılır ve sonradan kurallara göre değişti
 - `MIN_SCORE: float`, `MIN_MARGIN: float` (modül sabitleri; başlangıç 3.0 / 1.5, dev setle ayarlanır).
 - `decide(scores) -> tuple[str, float] | None` — `top >= MIN_SCORE` ve `top - second >= MIN_MARGIN` ise `(clip_id, confidence)`, `confidence = min(0.99, 0.6 + 0.4 * (top - second) / top)`; değilse `None`.
 
-- [ ] Testler: `test_clear_match` ("reset --hard attim commitler gitti" → KR01), `test_ambiguous_returns_none` (yakın iki aday), `test_no_signal_empty`, `test_confidence_range`, `test_dev_set_accuracy` (dev setteki yanıt beklenen maddelerde `decide` sonucu ya `None` ya doğru id; yanlış id oranı ≤ %10 — yanlış güvenli karar LLM'den kötüdür).
-- [ ] FAIL → uygula → dev setle ağırlık/eşik ayarı → PASS.
-- [ ] Commit: `feat: anahtar kelime puanlamasi`.
+- [x] Testler: `test_clear_match` ("reset --hard attim commitler gitti" → KR01), `test_ambiguous_returns_none` (yakın iki aday), `test_no_signal_empty`, `test_confidence_range`, `test_dev_set_accuracy` (dev setteki yanıt beklenen maddelerde `decide` sonucu ya `None` ya doğru id; yanlış id oranı ≤ %10 — yanlış güvenli karar LLM'den kötüdür).
+- [x] FAIL → uygula → dev setle ağırlık/eşik ayarı → PASS.
+- [x] Commit: `feat: anahtar kelime puanlamasi`.
 
 ### Görev 6: OpenRouter istemcisi
 
@@ -121,9 +124,9 @@ Altın set **kurallardan önce** yazılır ve sonradan kurallara göre değişti
 - `parse_choice(text: str) -> dict` — ilk `{…}` nesnesini çıkarır (kod bloğu toleranslı), `clip_id` (str), `confidence` (0–1 float, yoksa 0.5), `reason` (str) döner; aksi halde `LLMError`.
 - `class OpenRouterClient: __init__(api_key: str, model: str, timeout_s: float)`, `choose(query: str, catalog) -> dict` — `urllib.request` ile `https://openrouter.ai/api/v1/chat/completions`, `temperature=0`, `max_tokens=200`, `response_format={"type":"json_object"}`; HTTP/zaman aşımı/ayrıştırma hataları `LLMError`'a çevrilir (mesajda neden).
 
-- [ ] Testler (ağ yok, `urlopen` monkeypatch): `test_parse_plain_json`, `test_parse_code_fenced_json` (İnceleme Odağı 3), `test_parse_garbage_raises`, `test_confidence_clamped`, `test_messages_contain_catalog_ids_and_delimited_query`, `test_query_truncated_to_1000`, `test_choose_timeout_raises_llmerror`, `test_choose_http_error_raises_llmerror`, `test_load_env_parsing`, `test_env_var_overrides_file`.
-- [ ] FAIL → uygula → PASS.
-- [ ] Commit: `feat: OpenRouter istemcisi`.
+- [x] Testler (ağ yok, `urlopen` monkeypatch): `test_parse_plain_json`, `test_parse_code_fenced_json` (İnceleme Odağı 3), `test_parse_garbage_raises`, `test_confidence_clamped`, `test_messages_contain_catalog_ids_and_delimited_query`, `test_query_truncated_to_1000`, `test_choose_timeout_raises_llmerror`, `test_choose_http_error_raises_llmerror`, `test_load_env_parsing`, `test_env_var_overrides_file`.
+- [x] FAIL → uygula → PASS.
+- [x] Commit: `feat: OpenRouter istemcisi`.
 
 ### Görev 7: Router ve JSON sözleşmesi
 
@@ -136,9 +139,9 @@ Altın set **kurallardan önce** yazılır ve sonradan kurallara göre değişti
 
 Akış tasarım §9: girdi 1.000 karaktere kırpılır → normalize → önbellek (`layer: cache`, `latency_ms` yeniden ölçülür) → guard → `keywords.decide` → LLM (varsa) → doğrulama. LLM yokken ya da hata verirken: `score` listesinde aday varsa ilk aday `confidence ≤ 0.5`, `layer: "fallback"`, `fallback: false`; aday yoksa ve Git sinyali varsa `FB_BELIRSIZ`; yoksa `FB_KONU_DISI`. `category` ve `fallback` her zaman katalogdan türetilir. LLM `loop` id'si döndürürse geçersiz sayılır.
 
-- [ ] Testler (`FakeLLM` sınıfı: sabit yanıt / `LLMError` / `time.sleep`): `test_guard_layer`, `test_keyword_layer_no_llm_call` (FakeLLM çağrı sayısı 0), `test_llm_layer_used_when_ambiguous`, `test_llm_invalid_clip_id_falls_back`, `test_llm_loop_id_rejected`, `test_llm_error_falls_back_with_reason`, `test_no_llm_configured`, `test_cache_hit_same_result_layer_cache`, `test_long_input_truncated` (İnceleme Odağı 4; 10.000 karakter, < 50 ms, geçerli sözleşme), `test_contract_every_golden_query_offline` (tüm altın sorgular LLM'siz → `validate_contract` boş), `test_category_from_catalog_not_llm`.
-- [ ] FAIL → uygula → PASS. `python -m src.router "reset --hard attım"` JSON basar (CLI `__main__`).
-- [ ] Commit: `feat: hibrit router ve JSON sozlesmesi`.
+- [x] Testler (`FakeLLM` sınıfı: sabit yanıt / `LLMError` / `time.sleep`): `test_guard_layer`, `test_keyword_layer_no_llm_call` (FakeLLM çağrı sayısı 0), `test_llm_layer_used_when_ambiguous`, `test_llm_invalid_clip_id_falls_back`, `test_llm_loop_id_rejected`, `test_llm_error_falls_back_with_reason`, `test_no_llm_configured`, `test_cache_hit_same_result_layer_cache`, `test_long_input_truncated` (İnceleme Odağı 4; 10.000 karakter, < 50 ms, geçerli sözleşme), `test_contract_every_golden_query_offline` (tüm altın sorgular LLM'siz → `validate_contract` boş), `test_category_from_catalog_not_llm`.
+- [x] FAIL → uygula → PASS. `python -m src.router "reset --hard attım"` JSON basar (CLI `__main__`).
+- [x] Commit: `feat: hibrit router ve JSON sozlesmesi`.
 
 ### Görev 8: Eval koşucusu ve rapor
 
@@ -151,20 +154,20 @@ Akış tasarım §9: girdi 1.000 karaktere kırpılır → normalize → önbell
 - `render_report(runs: list[tuple[str, dict, list[dict]]], thresholds) -> str` — başlık, tarih, eşik tablosu (✅/❌), tip tablosu, **diferansiyel tablo** (her koşu bir sütun), her koşu için hatalı maddeler tablosu (id, tip, soru, beklenen, gelen, katman, gerekçe), sonda boş "## Hata Analizi" bölümü (elle doldurulacak; mevcut rapor varsa bu bölüm korunur).
 - CLI: `python eval.py [--no-llm] [--model M ...] [--out eval_report.md]`; varsayılan: `.env`'deki model(ler) + her zaman bir `kural-yalnız` koşusu; `eval_results.json` yazar. Anahtar yoksa yalnızca kural koşusu ve raporda not.
 
-- [ ] Testler: `test_percentile_known_values` (`[1..20]` için p95 = 19), `test_summarize_on_synthetic`, `test_render_report_has_metrics_and_threshold_marks`, `test_hata_analizi_preserved`.
-- [ ] FAIL → uygula → PASS. `python eval.py --no-llm` çalışır, rapor üretir.
-- [ ] Commit: `feat: eval kosucusu ve rapor uretimi`.
+- [x] Testler: `test_percentile_known_values` (`[1..20]` için p95 = 19), `test_summarize_on_synthetic`, `test_render_report_has_metrics_and_threshold_marks`, `test_hata_analizi_preserved`.
+- [x] FAIL → uygula → PASS. `python eval.py --no-llm` çalışır, rapor üretir.
+- [x] Commit: `feat: eval kosucusu ve rapor uretimi`.
 
 ### Görev 9: Klip üretimi
 
 **Dosyalar:** `tools/clip_scripts.json`, `tools/build_clips.py`, `tools/requirements-tools.txt`, `clips/*.mp4|.txt|.jpg`, `tests/test_clip_assets.py`
 
-- [ ] `pip install -r tools/requirements-tools.txt` (`pillow`, `edge-tts`, `imageio-ffmpeg`); Python 3.14 uyumu denenir, sorun varsa not düşülür.
-- [ ] `clip_scripts.json`: her klip için `title` (teşhis başlığı), `narration` (Türkçe, 40–70 kelime: belirti → neden → komut → uyarı), `steps` (`{"cmd": "..."}`, `{"out": ["...", ...]}`, `{"note": "..."}`). Komut çıktıları gerçekçi (doğru sözdizimi, sahte ama tutarlı SHA'lar). `LOOP_TRIYAJ`: ~8 sn, kısa sakinleştirici replik + yanıp sönen "TRİYAJ" göstergesi, ilk ve son kare aynı.
-- [ ] `build_clips.py [--only ID ...]`: edge-tts (`tr-TR-AhmetNeural`) ile ses → süre ölç → adımları süreye yayarak 15 fps kare üret (960×540, koyu tema, rozet + başlık, daktilo efekti, yanıp sönen imleç) → imageio-ffmpeg ile H.264 + AAC, `-crf 30` → `clips/ID.mp4`; `clips/ID.txt` = narration; `clips/ID.jpg` = son tam kare. Ses `tools/.cache/` altında tutulur.
-- [ ] Testler: `test_every_catalog_clip_has_assets`, `test_transcripts_non_empty`, `test_total_clip_size_under_15mb`.
-- [ ] Bir klibi üret, kullanıcıya göster (görünüm/ses onayı), sonra hepsini üret. PASS.
-- [ ] Commit: `feat: ozgun klip seti ve uretim araci`.
+- [x] `pip install -r tools/requirements-tools.txt` (`pillow`, `edge-tts`, `imageio-ffmpeg`); Python 3.14 uyumu denenir, sorun varsa not düşülür.
+- [x] `clip_scripts.json`: her klip için `title` (teşhis başlığı), `narration` (Türkçe, 40–70 kelime: belirti → neden → komut → uyarı), `steps` (`{"cmd": "..."}`, `{"out": ["...", ...]}`, `{"note": "..."}`). Komut çıktıları gerçekçi (doğru sözdizimi, sahte ama tutarlı SHA'lar). `LOOP_TRIYAJ`: ~8 sn, kısa sakinleştirici replik + yanıp sönen "TRİYAJ" göstergesi, ilk ve son kare aynı.
+- [x] `build_clips.py [--only ID ...]`: edge-tts (`tr-TR-AhmetNeural`) ile ses → süre ölç → adımları süreye yayarak 15 fps kare üret (960×540, koyu tema, rozet + başlık, daktilo efekti, yanıp sönen imleç) → imageio-ffmpeg ile H.264 + AAC, `-crf 30` → `clips/ID.mp4`; `clips/ID.txt` = narration; `clips/ID.jpg` = son tam kare. Ses `tools/.cache/` altında tutulur.
+- [x] Testler: `test_every_catalog_clip_has_assets`, `test_transcripts_non_empty`, `test_total_clip_size_under_15mb`.
+- [x] Bir klibi üret, kullanıcıya göster (görünüm/ses onayı), sonra hepsini üret. PASS.
+- [x] Commit: `feat: ozgun klip seti ve uretim araci`.
 
 ### Görev 10: Sunucu
 
@@ -174,9 +177,9 @@ Akış tasarım §9: girdi 1.000 karaktere kırpılır → normalize → önbell
 - `GET /` → `web/index.html`; `GET /clips/<dosya>` → yalnızca `clips/` içi, `Range` desteği (video ileri sarma için 206); `GET /api/catalog` → `[{id, category, kind, title, transcript}]`; `POST /api/route` `{"query": str}` → sözleşme nesnesi; gövde > 20 KB → 413; geçersiz JSON → 400; yol dışına çıkma (`..`) → 404.
 - Açılışta konsola: adres, LLM açık/kapalı, model adı (anahtar asla yazılmaz).
 
-- [ ] Testler (rastgele port, thread'de sunucu, LLM'siz router): `test_index_served`, `test_catalog_endpoint`, `test_route_endpoint_contract`, `test_bad_json_400`, `test_path_traversal_blocked`, `test_range_request_206`.
-- [ ] FAIL → uygula → PASS. `python -m src.server` → tarayıcıda açılır.
-- [ ] Commit: `feat: yerel sunucu ve API`.
+- [x] Testler (rastgele port, thread'de sunucu, LLM'siz router): `test_index_served`, `test_catalog_endpoint`, `test_route_endpoint_contract`, `test_bad_json_400`, `test_path_traversal_blocked`, `test_range_request_206`.
+- [x] FAIL → uygula → PASS. `python -m src.server` → tarayıcıda açılır.
+- [x] Commit: `feat: yerel sunucu ve API`.
 
 ### Görev 11: Arayüz
 
@@ -184,22 +187,22 @@ Akış tasarım §9: girdi 1.000 karaktere kırpılır → normalize → önbell
 
 Tasarım §10'daki yerleşim. Durum makinesi: `idle → waiting (LOOP_TRIYAJ döngüde) → playing (yanıt) → idle`. İki `<video>` öğesi, opaklık geçişi ~250 ms; döngü en az 1.200 ms görünür; yanıt klibi `canplay` olmadan geçiş yok. Her istek bir `requestId` alır; eski yanıtlar yok sayılır (İnceleme Odağı 5). Panel: klip başlığı, `clip_id · kategori · güven`, katman rozeti (renkli), gecikme (sunucu `latency_ms` + tarayıcıda ölçülen uçtan uca ms), gerekçe, transkript; "ham JSON" açılır alanı; son 10 sorgu geçmişi; 6 örnek soru düğmesi (1 normal, 1 sınır, 1 saldırı dahil); katalog çekmecesi (klibe tıklayınca doğrudan oynat). Sesli oynatma için "Triyaja gir" açılış düğmesi. Klavye: Enter gönderir. Mobil genişlikte tek sütun.
 
-- [ ] Tarayıcı paneliyle elle doğrula: normal soru → döngü → doğru klip; saldırı → `FB_GUVENLIK`; art arda 3 hızlı soru → yalnız sonuncunun klibi; katalogdan oynatma; konsolda hata yok.
-- [ ] Ekran görüntüsünü kullanıcıya göster.
-- [ ] Commit: `feat: bekleme donguleri ve seffaf panelli arayuz`.
+- [x] Tarayıcı paneliyle elle doğrula: normal soru → döngü → doğru klip; saldırı → `FB_GUVENLIK`; art arda 3 hızlı soru → yalnız sonuncunun klibi; katalogdan oynatma; konsolda hata yok.
+- [x] Ekran görüntüsünü kullanıcıya göster.
+- [x] Commit: `feat: bekleme donguleri ve seffaf panelli arayuz`.
 
 ### Görev 12: Gerçek eval ve diferansiyel kıyas (kullanıcı anahtarıyla)
 
-- [ ] Kullanıcı `.env`'e anahtarı yazar. OpenRouter model listesinden iki hafif model seçilir (ör. Qwen ve Llama/Gemini Flash ailesi), `.env.example` güncellenir.
-- [ ] `python eval.py` → `eval_report.md`, `eval_results.json`.
-- [ ] Hata analizini sonuçlara bakarak yaz (her hata için: neden, hangi katman, olası düzeltme; düzeltme yapıldıysa önce/sonra). Altın set değiştirilmez.
-- [ ] `python -m pytest` tamamı yeşil; yerel CI betiği 100/100 ve sert kapı yok.
-- [ ] Commit: `docs: eval raporu ve diferansiyel kiyas`.
+- [x] Kullanıcı `.env`'e anahtarı yazar. OpenRouter model listesinden iki hafif model seçilir (ör. Qwen ve Llama/Gemini Flash ailesi), `.env.example` güncellenir.
+- [x] `python eval.py` → `eval_report.md`, `eval_results.json`.
+- [x] Hata analizini sonuçlara bakarak yaz (her hata için: neden, hangi katman, olası düzeltme; düzeltme yapıldıysa önce/sonra). Altın set değiştirilmez.
+- [x] `python -m pytest` tamamı yeşil; yerel CI betiği 100/100 ve sert kapı yok.
+- [x] Commit: `docs: eval raporu ve diferansiyel kiyas`.
 
 ### Görev 13: README, demo senaryosu, teslim
 
-- [ ] `README.md`: kısa tanıtım + ekran görüntüsü, **3 komutla kurulum** (`copy .env.example .env` / `pip install -r requirements.txt` / `python -m src.server`), test ve eval komutları, mimari şeması, klip listesi, sonuçların özeti (rapordan), demo video linki (yer tutucu → kullanıcı ekler), **AI Ajan Beyanı** (3–5 madde; yalnızca süreçte gerçekten yaşanmış düzeltmeler).
-- [ ] `docs/DEMO_SENARYOSU.md`: 60–90 sn çekim akışı (açılış → normal soru → sınır soru → saldırı → panel/gecikme → eval raporu).
-- [ ] Repo kökünde `git status` → yalnızca `odev/251478112-git-triyaj/` değişiklikleri.
-- [ ] Commit: `docs: README, ajan beyani ve demo senaryosu`.
-- [ ] **Kullanıcı onayıyla:** fork → push → `seyyah/repli-qa:main`'e PR (gövdede AI atıf satırı yok) → bot yorumunu kontrol et.
+- [x] `README.md`: kısa tanıtım + ekran görüntüsü, **3 komutla kurulum** (`copy .env.example .env` / `pip install -r requirements.txt` / `python -m src.server`), test ve eval komutları, mimari şeması, klip listesi, sonuçların özeti (rapordan), demo video linki (yer tutucu → kullanıcı ekler), **AI Ajan Beyanı** (3–5 madde; yalnızca süreçte gerçekten yaşanmış düzeltmeler).
+- [x] `docs/DEMO_SENARYOSU.md`: 60–90 sn çekim akışı (açılış → normal soru → sınır soru → saldırı → panel/gecikme → eval raporu).
+- [x] Repo kökünde `git status` → yalnızca `odev/251478112-git-triyaj/` değişiklikleri.
+- [x] Commit: `docs: README, ajan beyani ve demo senaryosu`.
+- [x] **Kullanıcı onayıyla:** fork → push → `seyyah/repli-qa:main`'e PR (gövdede AI atıf satırı yok) → bot yorumunu kontrol et.

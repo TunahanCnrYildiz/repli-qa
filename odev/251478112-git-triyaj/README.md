@@ -93,7 +93,7 @@ Klipler `tools/build_clips.py` ile üretildi:
 - Görüntü: Pillow ile 960×540, 15 fps terminal animasyonu ve altyazı.
 - Ses: **ElevenLabs** (Eleven Multilingual v2, kütüphanedeki Türkçe bir ses). Kayıtlar web arayüzünden
   `tools/voice/METINLER.md` metinleriyle üretildi ve `tools/voice/<ID>.mp3` olarak verildi. Kayıt yoksa araç
-  edge-tts'e düşer. Microsoft seslerini (Ahmet, Ava) de denedik; fazla yapay buldukları için değiştirdik.
+  edge-tts'e düşer. Microsoft seslerini (Ahmet, Ava) de denedik; fazla yapay bulduğum için değiştirdik.
 - Kodlama: imageio-ffmpeg ile H.264/AAC.
 
 Toplam boyut yaklaşık 5,5 MB. Komut çıktıları ve SHA'lar gerçekçi ama örnektir.
