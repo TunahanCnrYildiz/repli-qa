@@ -53,3 +53,20 @@ def test_hata_analizi_preserved():
     report = ev.render_report([("k", ev.summarize(results), results)], existing_analysis="Elle yazılmış yorum.")
     assert report.rstrip().endswith("Elle yazılmış yorum.")
     assert ev.extract_analysis("rapor yok") is None
+
+
+def test_render_report_with_holdout_section():
+    results = ev.run_cases(CASES, Router(CAT, None))
+    hold = ev.run_cases(CASES[:2], Router(CAT, None))
+    report = ev.render_report([("k", ev.summarize(results), results)], existing_analysis=None,
+                              holdout_runs=[("k", ev.summarize(hold), hold)])
+    assert "## Holdout Seti" in report
+    section = report.split("## Holdout Seti", 1)[1].split("## Hata Analizi", 1)[0]
+    assert "%50.0" in section            # holdout top-1 of the two cases
+    assert "| B | normal |" in section   # holdout failures are listed
+    assert report.index("## Holdout Seti") < report.index("## Hata Analizi")
+
+
+def test_render_report_without_holdout_has_no_section():
+    results = ev.run_cases(CASES[:1], Router(CAT, None))
+    assert "## Holdout Seti" not in ev.render_report([("k", ev.summarize(results), results)], None)

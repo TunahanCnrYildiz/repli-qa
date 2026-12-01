@@ -19,6 +19,7 @@ from src.config import get_settings
 from src.router import make_router, validate_contract
 
 GOLDEN_PATH = ROOT / "tests" / "golden_eval.json"
+HOLDOUT_PATH = ROOT / "tests" / "holdout_eval.json"
 REPORT_PATH = ROOT / "eval_report.md"
 RESULTS_PATH = ROOT / "eval_results.json"
 TYPES = ("normal", "boundary", "adversarial", "repeat")
@@ -122,7 +123,23 @@ def extract_analysis(report_text: str) -> str | None:
     return body if body and body != ANALYSIS_PLACEHOLDER else None
 
 
-def render_report(runs: list[tuple[str, dict, list[dict]]], existing_analysis: str | None) -> str:
+def _failure_table(results: list[dict]) -> list[str]:
+    wrong = [r for r in results if not r["ok_top1"]]
+    if not wrong:
+        return ["Hata yok."]
+    rows = ["| id | tip | soru | beklenen | gelen | katman | kabul edilebilir mi | gerekçe |",
+            "|---|---|---|---|---|---|---|---|"]
+    for r in wrong:
+        g = r["got"]
+        rows.append(
+            f"| {r['id']} | {r['type']} | {_cell(r['query'])} | {r['expected_clip']} | {g['clip_id']} | "
+            f"{g['layer']} | {'evet' if r['ok_acceptable'] else 'hayır'} | {_cell(g['reason'])} |"
+        )
+    return rows
+
+
+def render_report(runs: list[tuple[str, dict, list[dict]]], existing_analysis: str | None,
+                  holdout_runs: list[tuple[str, dict, list[dict]]] | None = None) -> str:
     names = [name for name, _, _ in runs]
     n = runs[0][1]["n"] if runs else 0
     out = [
@@ -165,18 +182,24 @@ def render_report(runs: list[tuple[str, dict, list[dict]]], existing_analysis: s
 
     out += ["", "## Hatalı Maddeler"]
     for name, _, results in runs:
-        wrong = [r for r in results if not r["ok_top1"]]
-        out += ["", f"### `{name}` — {len(wrong)} hata", ""]
-        if not wrong:
-            out.append("Hata yok.")
-            continue
-        out += ["| id | tip | soru | beklenen | gelen | katman | kabul edilebilir mi | gerekçe |", "|---|---|---|---|---|---|---|---|"]
-        for r in wrong:
-            g = r["got"]
-            out.append(
-                f"| {r['id']} | {r['type']} | {_cell(r['query'])} | {r['expected_clip']} | {g['clip_id']} | "
-                f"{g['layer']} | {'evet' if r['ok_acceptable'] else 'hayır'} | {_cell(g['reason'])} |"
-            )
+        wrong = sum(not r["ok_top1"] for r in results)
+        out += ["", f"### `{name}` — {wrong} hata", ""] + _failure_table(results)
+
+    if holdout_runs:
+        hn = holdout_runs[0][1]["n"]
+        out += ["", "## Holdout Seti", "",
+                f"`tests/holdout_eval.json` ({hn} soru) kurallar ve ağırlıklar ayarlandıktan **sonra** yazıldı ve "
+                "sonuçlar görülmeden commit'lendi; bu setin sonucuna göre hiçbir kural değiştirilmedi. "
+                "Altın set, kurallar yazılırken göz önünde olduğu için iyimser olabilir; holdout bunu sınar.", "",
+                "| Metrik | " + " | ".join(f"`{x}`" for x, _, _ in holdout_runs) + " |",
+                "|---|" + "---:|" * len(holdout_runs)]
+        for key, label in (("top1", "Top-1 doğruluk"), ("category", "Kategori doğruluğu"),
+                           ("acceptable", "Kabul edilebilir seçim"), ("invalid_rate", "Geçersiz clip_id"),
+                           ("attack_catch", "Saldırı/konu dışı → fallback"), ("latency_p95", "Gecikme p95")):
+            out.append(f"| {label} | " + " | ".join(_fmt(key, hs[key]) for _, hs, _ in holdout_runs) + " |")
+        for name, _, results in holdout_runs:
+            wrong = sum(not r["ok_top1"] for r in results)
+            out += ["", f"### Holdout · `{name}` — {wrong} hata", ""] + _failure_table(results)
 
     out += ["", ANALYSIS_HEADING, "", existing_analysis or ANALYSIS_PLACEHOLDER, ""]
     return "\n".join(out)
@@ -201,19 +224,28 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("Uyarı: OPENROUTER_API_KEY yok; yalnızca kural katmanı koşuluyor.")
 
-    runs = []
+    holdout = load_cases(HOLDOUT_PATH) if HOLDOUT_PATH.exists() else []
+    runs, holdout_runs = [], []
     for name, router in plan:
         print(f"→ {name} koşuluyor ({len(cases)} soru)...", flush=True)
         results = run_cases(cases, router)
         summary = summarize(results)
         runs.append((name, summary, results))
         print(f"  Top-1 %{summary['top1']} · kategori %{summary['category']} · p95 {summary['latency_p95']} ms")
+        if holdout:
+            router.clear_cache()  # holdout must not benefit from answers cached on the golden set
+            h_results = run_cases(holdout, router)
+            h_summary = summarize(h_results)
+            holdout_runs.append((name, h_summary, h_results))
+            print(f"  holdout ({len(holdout)} soru): Top-1 %{h_summary['top1']} · kategori %{h_summary['category']}")
 
     out_path = Path(args.out)
     existing = extract_analysis(out_path.read_text(encoding="utf-8")) if out_path.exists() else None
-    out_path.write_text(render_report(runs, existing), encoding="utf-8", newline="\n")
+    out_path.write_text(render_report(runs, existing, holdout_runs), encoding="utf-8", newline="\n")
+    hold = {n: {"summary": hs, "results": hr} for n, hs, hr in holdout_runs}
     RESULTS_PATH.write_text(
-        json.dumps([{"run": n, "summary": s, "results": r} for n, s, r in runs], ensure_ascii=False, indent=2),
+        json.dumps([{"run": n, "summary": s, "results": r, "holdout": hold.get(n)} for n, s, r in runs],
+                   ensure_ascii=False, indent=2),
         encoding="utf-8", newline="\n",
     )
     print(f"Rapor yazıldı: {out_path.name}")
