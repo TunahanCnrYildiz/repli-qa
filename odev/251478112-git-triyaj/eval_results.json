@@ -35,8 +35,8 @@
       },
       "latency_mean": 0.03,
       "latency_p50": 0.03,
-      "latency_p95": 0.05,
-      "rule_latency_p95": 0.05,
+      "latency_p95": 0.06,
+      "rule_latency_p95": 0.06,
       "llm_calls": 0,
       "llm_errors": 0
     },
@@ -74,7 +74,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'pushladigim' (puan 3).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.05
+          "latency_ms": 0.06
         },
         "valid": true,
         "ok_top1": true,
@@ -154,7 +154,7 @@
           "reason": "LLM yapılandırılmadı; Git ile ilgili ama durum belirsiz, daha fazla bilgi gerekli.",
           "fallback": true,
           "layer": "fallback",
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": false,
@@ -294,7 +294,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (GA01) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": false,
@@ -314,7 +314,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (CA02) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         "valid": true,
         "ok_top1": true,
@@ -334,7 +334,7 @@
           "reason": "Anahtar ifadeler eşleşti: '.gitignore', 'gitignore', 'node_modules' (puan 8).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.03
+          "latency_ms": 0.04
         },
         "valid": true,
         "ok_top1": true,
@@ -428,7 +428,7 @@
           "reason": "LLM yapılandırılmadı; en güçlü anahtar kelime adayı (BR02) düşük güvenle seçildi.",
           "fallback": false,
           "layer": "fallback",
-          "latency_ms": 0.03
+          "latency_ms": 0.04
         },
         "valid": true,
         "ok_top1": true,
@@ -452,7 +452,7 @@
           "reason": "Anahtar ifadeler eşleşti: 'yanlis branch' (puan 3).",
           "fallback": false,
           "layer": "keyword",
-          "latency_ms": 0.02
+          "latency_ms": 0.03
         },
         "valid": true,
         "ok_top1": true,

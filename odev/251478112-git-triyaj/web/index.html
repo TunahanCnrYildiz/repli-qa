@@ -223,6 +223,7 @@
 
   async function playClip(clipId, req) {
     const clip = state.catalog[clipId];
+    if (!clip) { stageMsg(`${clipId}: katalog yüklenemedi`, true); loopV.pause(); return; }
     ansV.poster = clip.poster;
     try {
       await canPlay(ansV, clip.video);
@@ -310,6 +311,7 @@
 
   function playFromCatalog(clipId) {
     const req = ++state.req;
+    $("send").disabled = false;  // a pending question was superseded; keep the form usable
     const clip = state.catalog[clipId];
     renderWhy({ clip_id: clipId, category: clip.category, confidence: 1, layer: "katalog",
                 fallback: clip.kind === "fallback", reason: "Klip katalogdan elle seçildi.", latency_ms: 0 }, null);

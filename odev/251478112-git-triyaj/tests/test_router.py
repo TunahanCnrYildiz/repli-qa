@@ -154,3 +154,11 @@ def test_validate_contract_catches_problems():
     bad = dict(good)
     bad.pop("reason")
     assert validate_contract(bad, CAT)
+
+
+def test_cache_is_bounded():
+    from src import router as router_mod
+    r = Router(CAT, None)
+    for i in range(router_mod.CACHE_SIZE + 50):
+        r.route(f"merge conflict çıktı {i}")
+    assert len(r._cache) == router_mod.CACHE_SIZE

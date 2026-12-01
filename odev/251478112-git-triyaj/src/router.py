@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 
@@ -20,6 +21,7 @@ from src.textnorm import normalize
 
 CONTRACT_KEYS = frozenset({"clip_id", "category", "confidence", "reason", "fallback", "layer", "latency_ms"})
 LAYERS = frozenset({"guard", "keyword", "llm", "cache", "fallback"})
+CACHE_SIZE = 512
 
 _POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="llm")
 
@@ -31,7 +33,7 @@ class Router:
         self.use_cache = use_cache
         self.timeout_s = timeout_ms / 1000
         self._allowed = routable_ids(catalog)
-        self._cache: dict[str, dict] = {}
+        self._cache: OrderedDict[str, dict] = OrderedDict()
 
     @property
     def model(self) -> str | None:
@@ -45,13 +47,16 @@ class Router:
         text = query if isinstance(query, str) else ""
         norm = normalize(text[:MAX_QUERY_CHARS])
 
-        if self.use_cache and norm in self._cache:
-            return self._finish({**self._cache[norm], "layer": "cache"}, t0)
+        cached = self._cache.get(norm) if self.use_cache else None
+        if cached is not None:
+            return self._finish({**cached, "layer": "cache"}, t0)
 
         decision, cacheable = self._decide(text[:MAX_QUERY_CHARS], norm)
         result = self._finish(decision, t0)
         if self.use_cache and cacheable:
             self._cache[norm] = {k: v for k, v in result.items() if k != "latency_ms"}
+            while len(self._cache) > CACHE_SIZE:
+                self._cache.popitem(last=False)
         return result
 
     # -- layers -----------------------------------------------------------

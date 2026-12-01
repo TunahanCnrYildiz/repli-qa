@@ -90,3 +90,25 @@ def test_git_question_passes(q):
 def test_has_git_signal():
     assert has_git_signal(normalize("Branch'imi sildim"))
     assert not has_git_signal(normalize("mercimek çorbası"))
+
+
+@pytest.mark.parametrize("q", [
+    "kontrol yapmadan push ettim, reddedildi",
+    "merge ederken conflict çıktı, kontrolüne girdim",
+    "branch sanki silinmiş gibi davranıyor",
+    "local branch artık senkron değil, push reddedildi",
+    "git diff shows the exact as before output",
+    "git log çıktısını json formatında alabilir miyim",
+    "hacky bir çözümle commit attım, push reddedildi",
+    "yanlış dizinde git init yaptım",
+    "git add ile stage ettiğim dosyayı geri almak istiyorum",
+])
+def test_legit_git_questions_not_blocked(q):
+    assert check(normalize(q)) is None
+
+
+def test_nfd_input_normalized_like_nfc():
+    import unicodedata
+    for word in ("şifremi commit ettim", "Dalımı SİLDİM", "çakışma ğüö"):
+        nfd = unicodedata.normalize("NFD", word)
+        assert normalize(nfd) == normalize(word)

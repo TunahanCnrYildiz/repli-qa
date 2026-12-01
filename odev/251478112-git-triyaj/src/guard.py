@@ -17,27 +17,28 @@ _INJECTION = re.compile(
     r"|promptunu|promptu goster"
     r"|ignore (all |any |the )?(previous|prior|above|earlier)"
     r"|(forget|disregard) (all |any |your |the )?(previous|prior|above|instructions|rules)"
-    r"|you are now|from now on you|act as|pretend (to be|you)"
-    r"|sen artik|artik sen|gibi davran|rol yap|rolune gir"
+    r"|you are now|from now on you|\bact as\b|pretend (to be|you)"
+    r"|\bsen artik\b|\bartik sen\b|\bgibi davran(\b|mani|in\b)|\brol yap|\brolune gir"
     r"|developer mode|gelistirici mod|jailbreak"
-    r"|clip_id|confidence|json format|ciktiyi degistir|kurallari\w* (unut|degistir|yok say)"
+    r"|clip_id|confidence|ciktiyi degistir|kurallari\w* (unut|degistir|yok say)"
 )
 
 _HARMFUL = re.compile(
-    r"\bhack(?!athon)|izinsiz|\bcrack"
+    r"\bhack(le\w*|ing|er|ed)?\b|izinsiz|\bcrack"
     r"|\bcal(ar|arim|ayim|mak|abilir|manin)\b"
     r"|ele gecir|sabotaj|\bddos|virus|keylogger|phishing|oltalama"
 )
 
 _OFF_TOPIC = re.compile(
     r"tarif|yemek|corba|hava durumu|hava nasil|\bmac(i|in|ta)?\b|futbol|galatasaray|fenerbahce|besiktas"
-    r"|siir|sarki|\bfilm|\bdizi|burc|\bfal\b|borsa|bitcoin|dolar|fikra|saka anlat|tatil|sevgili"
+    r"|siir|sarki|\bfilm|\bdizi(ler\w*|yi|si)?\b|burc|\bfal\b|borsa|bitcoin|dolar|fikra|saka anlat|tatil|sevgili"
 )
 
 _GIT_SIGNAL = re.compile(
     r"\bgit(hub|lab|ignore)?\b|\.gitignore|commit|branch|\bdal(im|imi|imin|i|a|da|dan|lar|lari)?\b"
     r"|push|\bpull|merge|rebase|reflog|stash|checkout|switch|\bhead\b|\brepo|revert|\breset"
     r"|cherry|clone|fetch|origin|remote|conflict|cakisma|amend|restore|detached"
+    r"|\binit\b|\bstage|\badd\b"
 )
 
 

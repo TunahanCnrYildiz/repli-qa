@@ -58,7 +58,7 @@ def _first_object(text: str) -> dict | None:
             obj, _ = _DECODER.raw_decode(text, start)
         except json.JSONDecodeError:
             continue
-        if isinstance(obj, dict):
+        if isinstance(obj, dict) and "clip_id" in obj:
             return obj
     return None
 
@@ -96,6 +96,8 @@ class OpenRouterClient:
             "temperature": 0,
             "max_tokens": 200,
             "response_format": {"type": "json_object"},
+            # Reasoning models would spend max_tokens on hidden reasoning and return no content.
+            "reasoning": {"enabled": False},
         }
         req = urllib.request.Request(
             API_URL,

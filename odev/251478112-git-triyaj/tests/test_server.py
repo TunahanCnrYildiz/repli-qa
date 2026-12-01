@@ -89,3 +89,14 @@ def test_health(port):
     resp, data = request(port, "GET", "/api/health")
     info = json.loads(data)
     assert resp.status == 200 and info["llm"] is False and "key" not in json.dumps(info).lower()
+
+
+def test_negative_content_length_400(port):
+    resp, _ = request(port, "POST", "/api/route", b"", {"Content-Type": "application/json", "Content-Length": "-1"})
+    assert resp.status == 400
+
+
+def test_long_query_truncated_not_rejected(port):
+    body = json.dumps({"query": "reset --hard attım commitlerim gitti " + "a" * 5000}).encode()
+    resp, data = request(port, "POST", "/api/route", body, {"Content-Type": "application/json"})
+    assert resp.status == 200 and validate_contract(json.loads(data), CAT) == []

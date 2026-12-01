@@ -78,6 +78,8 @@ def test_choose_success(monkeypatch):
     assert got["clip_id"] == "KR01"
     body = json.loads(opener.req.data)
     assert body["model"] == "m" and body["temperature"] == 0
+    # reasoning models (e.g. qwen3.x) spend max_tokens on hidden reasoning otherwise
+    assert body["reasoning"] == {"enabled": False}
     assert opener.req.get_header("Authorization") == "Bearer k"
     assert opener.timeout == 2.0
 
@@ -130,3 +132,8 @@ def test_empty_key_is_none(tmp_path, monkeypatch):
 def test_parse_braces_inside_reason():
     text = '```json\n{"clip_id": "KR01", "confidence": 0.9, "reason": "HEAD@{1} ile geri dön"}\n```'
     assert parse_choice(text)["reason"] == "HEAD@{1} ile geri dön"
+
+
+def test_parse_skips_objects_without_clip_id():
+    text = 'Örnek biçim: {} ve {"x": 1}. Cevap: {"clip_id": "BR01", "confidence": 0.6, "reason": "r"}'
+    assert parse_choice(text)["clip_id"] == "BR01"

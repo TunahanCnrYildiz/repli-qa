@@ -35,6 +35,7 @@ def make_handler(router: Router):
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "GitTriyaj/1.0"
+        timeout = 10  # seconds; a stalled client must not hold a handler thread forever
 
         def log_message(self, fmt, *args):  # keep the console quiet
             pass
@@ -81,6 +82,8 @@ def make_handler(router: Router):
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
+                length = -1
+            if length < 0:
                 return self._error(400, "geçersiz Content-Length")
             if length > MAX_BODY:
                 # Drain a moderately large body so the client can read the 413 (Windows resets otherwise).

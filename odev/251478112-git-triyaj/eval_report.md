@@ -1,6 +1,6 @@
 # Eval Raporu — Git Triyaj (`251478112-git-triyaj`)
 
-- **Tarih:** 2026-12-01 18:39
+- **Tarih:** 2026-12-01 18:55
 - **Altın set:** 30 soru (`tests/golden_eval.json`) · **Komut:** `python eval.py`
 - **Koşular:** `kural-yalniz`
 - Bu rapor `eval.py` tarafından üretilir; yalnızca **Hata Analizi** bölümü elle yazılır.
