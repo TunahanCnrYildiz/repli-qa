@@ -83,21 +83,40 @@ def parse_choice(text: str) -> dict:
     }
 
 
+REASONING_OFF = {"enabled": False}
+REASONING_MINIMAL = {"effort": "minimal"}
+
+
 class OpenRouterClient:
     def __init__(self, api_key: str, model: str, timeout_s: float):
         self.api_key = api_key
         self.model = model
         self.timeout_s = timeout_s
+        # Reasoning models would spend max_tokens on hidden reasoning and return no content, so we
+        # ask for reasoning to be disabled; models where it is mandatory get the minimal effort instead.
+        self._reasoning = REASONING_OFF
 
     def choose(self, query: str, catalog: dict[str, Clip]) -> dict:
+        messages = build_messages(query, catalog)
+        try:
+            payload = self._post(messages)
+        except _ReasoningRejected:
+            self._reasoning = REASONING_MINIMAL
+            payload = self._post(messages)
+        try:
+            content = payload["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LLMError("OpenRouter yanıtı beklenen biçimde değil.") from exc
+        return parse_choice(content)
+
+    def _post(self, messages: list[dict]) -> dict:
         body = {
             "model": self.model,
-            "messages": build_messages(query, catalog),
+            "messages": messages,
             "temperature": 0,
             "max_tokens": 200,
             "response_format": {"type": "json_object"},
-            # Reasoning models would spend max_tokens on hidden reasoning and return no content.
-            "reasoning": {"enabled": False},
+            "reasoning": self._reasoning,
         }
         req = urllib.request.Request(
             API_URL,
@@ -111,8 +130,11 @@ class OpenRouterClient:
         )
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
+                return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
+            detail = exc.read()[:500].decode("utf-8", "ignore").lower() if exc.fp else ""
+            if exc.code == 400 and self._reasoning == REASONING_OFF and "reasoning" in detail:
+                raise _ReasoningRejected() from exc
             raise LLMError(f"OpenRouter HTTP {exc.code} hatası.") from exc
         except (socket.timeout, TimeoutError) as exc:
             raise LLMError("LLM zaman aşımına uğradı.") from exc
@@ -122,8 +144,7 @@ class OpenRouterClient:
             raise LLMError(f"OpenRouter'a bağlanılamadı: {exc.reason}") from exc
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise LLMError("OpenRouter yanıtı JSON değil.") from exc
-        try:
-            content = payload["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError) as exc:
-            raise LLMError("OpenRouter yanıtı beklenen biçimde değil.") from exc
-        return parse_choice(content)
+
+
+class _ReasoningRejected(Exception):
+    """The model refuses requests with reasoning disabled."""

@@ -137,3 +137,36 @@ def test_parse_braces_inside_reason():
 def test_parse_skips_objects_without_clip_id():
     text = 'Örnek biçim: {} ve {"x": 1}. Cevap: {"clip_id": "BR01", "confidence": 0.6, "reason": "r"}'
     assert parse_choice(text)["clip_id"] == "BR01"
+
+
+def test_reasoning_mandatory_model_retries_with_minimal_effort(monkeypatch):
+    bodies = []
+    ok = {"choices": [{"message": {"content": '{"clip_id": "GA01", "confidence": 0.9, "reason": "r"}'}}]}
+
+    def opener(req, timeout):
+        body = json.loads(req.data)
+        bodies.append(body["reasoning"])
+        if body["reasoning"] == {"enabled": False}:
+            msg = b'{"error":{"message":"Reasoning is mandatory for this endpoint and cannot be disabled."}}'
+            raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, io.BytesIO(msg))
+        return _Resp(json.dumps(ok).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", opener)
+    client = OpenRouterClient("k", "m", 1)
+    assert client.choose("q", CAT)["clip_id"] == "GA01"
+    assert client.choose("q", CAT)["clip_id"] == "GA01"
+    # first call: disabled -> rejected -> minimal; second call goes straight to minimal
+    assert bodies == [{"enabled": False}, {"effort": "minimal"}, {"effort": "minimal"}]
+
+
+def test_other_400_is_not_retried(monkeypatch):
+    calls = []
+
+    def opener(req, timeout):
+        calls.append(1)
+        raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, io.BytesIO(b'{"error":{"message":"bad model"}}'))
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", opener)
+    with pytest.raises(LLMError, match="400"):
+        OpenRouterClient("k", "m", 1).choose("q", CAT)
+    assert len(calls) == 1
