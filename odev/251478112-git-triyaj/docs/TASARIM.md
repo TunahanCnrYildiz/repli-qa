@@ -275,4 +275,5 @@ Her madde: `id`, `type`, `query`, `expected_clip`, `expected_category`, isteğe 
 | Guard | Alt dize kalıpları | Kelime sınırlı kalıplar + Unicode NFC normalize | Bağımsız inceleme, gerçek Git sorularının saldırı sayıldığını ve NFD girdinin bozulduğunu buldu. |
 | Önbellek | Sınırsız sözlük | 512 kayıtlık LRU | İnceleme bulgusu (bellek sınırı). |
 | Sunucu | 3 uç nokta | + `/api/health` (arayüz başlığında LLM durumu), 10 sn istemci zaman aşımı | Şeffaflık ve dayanıklılık. |
+| Holdout seti | Yok (yalnızca altın set + geliştirme seti) | 18 soruluk `tests/holdout_eval.json`, sonuçlar görülmeden kaydedildi | Altın set kurallar yazılırken göz önündeydi; bağımsız bir sınama gerekiyordu. Kural katmanının fazla uyumunu ortaya çıkardı. |
 | Demo videosu | Kullanıcı ekran kaydı alır | `tools/demo_video.py` gerçek uygulamayı Playwright ile sürüp kaydediyor | Tekrarlanabilir, 64 sn. |

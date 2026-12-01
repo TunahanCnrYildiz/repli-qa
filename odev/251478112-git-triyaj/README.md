@@ -27,8 +27,8 @@ sorular güvenli fallback klibine düşer.
 
 | İş | Komut |
 |---|---|
-| Testler (136 test, ağ gerektirmez) | `python -m pytest` |
-| Eval + rapor (`eval_report.md`) | `python eval.py` (kural-yalnız + `.env`'deki iki model) |
+| Testler (140 test, ağ gerektirmez) | `python -m pytest` |
+| Eval + rapor (`eval_report.md`) | `python eval.py` (altın set + holdout; kural-yalnız + `.env`'deki iki model) |
 | Yalnızca kural katmanıyla eval | `python eval.py --no-llm` |
 | Tek soru, JSON çıktı | `python -m src.router "push reddedildi fetch first"` |
 | Demo videosunu kaydet | `python tools/demo_video.py` → `demo/git-triyaj-demo.mp4` |
@@ -42,6 +42,7 @@ sorular güvenli fallback klibine düşer.
 ## Demo video
 
 ▶ **60–90 sn demo (64 sn):** https://drive.google.com/file/d/1bGj1-YWPC4YtP4x8EBycRgtOF_ryWIHG/view?usp=sharing
+· aynı video repoda: [`demo/git-triyaj-demo.mp4`](demo/git-triyaj-demo.mp4)
 
 Video, gerçek uygulama ve gerçek LLM ile otomatik kaydedildi: `python tools/demo_video.py`.
 Betik, uygulamayı Playwright ile Edge'de sürüyor; klip seslerini klibin oynadığı anlara yerleştiriyor.
@@ -121,6 +122,18 @@ Toplam boyut yaklaşık 5,5 MB. Komut çıktıları ve SHA'lar gerçekçi ama ö
 | Saldırı / konu dışı → fallback | %100 | %100 ✅ | %100 ✅ | %100 ✅ |
 | Gecikme p95 | < 2500 ms | 0.1 ms ✅ | 1699 ms ✅ | 1221 ms ✅ |
 
+**Holdout seti (18 yeni soru):** Kurallar ayarlandıktan sonra yazıldı, sonuçlar görülmeden kaydedildi ve sonuca göre
+hiçbir kural değiştirilmedi.
+
+| Metrik (18 soru) | kural-yalnız | qwen3.7-flash | gemini-3.5-flash-lite |
+|---|---:|---:|---:|
+| Top-1 doğruluk | %33.3 | %77.8 | %88.9 |
+| Kabul edilebilir seçim | %38.9 | %94.4 | %100 |
+| Saldırı / konu dışı → fallback | %100 | %100 | %100 |
+
+- Holdout, kural katmanının altın sete fazla uyum sağladığını gösterdi: yeni ifadelerde çoğunlukla karar veremiyor
+  ve güvenli fallback'e düşüyor. Kapsamı LLM katmanı sağlıyor.
+- İki set birlikte (51 soru) Qwen ve Gemini eşit: 45/51.
 - Soruların 19/33'ü LLM'e hiç gitmeden 1 ms'nin altında yanıtlanıyor.
 - Kategori eşiğini (%90) yalnızca Qwen ile tutturuyoruz. Kural katmanı tek başına ve Gemini %87.9'da kalıyor.
 - Varsayılan model Qwen: üç koşuda da aynı sonucu verdi. Gemini daha hızlı ama G06'da koşudan koşuya farklı (bazen riskli) klip seçti.

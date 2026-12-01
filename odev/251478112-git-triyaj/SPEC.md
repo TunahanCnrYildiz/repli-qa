@@ -100,3 +100,6 @@ LLM'den beklenen ara çıktı (sözleşmeye dönüştürülmeden önce doğrulan
 3 yeniden ifade edilmiş tekrar — ödev şablonundaki yoruma uymak için 2026-12-01'de eklendi).
 Altın set kurallar yazılmadan önce sabitlendi; anahtar kelime ayarları yalnızca ayrı bir geliştirme
 listesine (`tests/dev_queries.json`) bakılarak yapılır.
+
+Ek olarak `tests/holdout_eval.json` (18 soru) kurallar ayarlandıktan sonra, ölçümü güçlendirmek için yazıldı ve
+sonuçlar görülmeden kaydedildi. Holdout sonucuna göre kural değiştirilmez; sonuçlar `eval_report.md`'de ayrıca raporlanır.
