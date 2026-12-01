@@ -27,7 +27,7 @@ sorular güvenli fallback klibine düşer.
 
 | İş | Komut |
 |---|---|
-| Testler (129 test, ağ gerektirmez) | `python -m pytest` |
+| Testler (136 test, ağ gerektirmez) | `python -m pytest` |
 | Eval + rapor (`eval_report.md`) | `python eval.py` (kural-yalnız + `.env`'deki iki model) |
 | Yalnızca kural katmanıyla eval | `python eval.py --no-llm` |
 | Tek soru, JSON çıktı | `python -m src.router "push reddedildi fetch first"` |
